@@ -70,3 +70,12 @@ void OMainWnd::OnTrackUpdate(IOTrackStore* ts) {
 void OMainWnd::OnTrackNew(IOTrackStore* ts) {
     PublishUiEvent(E_OPERATION::new_track, ts);
 }
+
+
+void OMainWnd::OnZoomIn() {
+    PublishUiEvent(E_OPERATION::zoom_in, NULL);
+}
+
+void OMainWnd::OnZoomOut() {
+    PublishUiEvent(E_OPERATION::zoom_out, NULL);
+}

@@ -331,10 +331,12 @@ void OEngine::OnJackEvent() {
                 EngineToggleTrackRecord();
                 break;
             case CTL_SCRUB_ON:
-                m_backend->m_scrub = !m_backend->m_scrub;
+                m_backend->m_scrub = true;
                 m_backend->ControllerShowScrub();
                 break;
             case CTL_SCRUB_OFF:
+                m_backend->m_scrub = false;
+                m_backend->ControllerShowScrub();
                 break;
             case CTL_STEP_MODE:
                 EngineStepMode();
@@ -385,6 +387,7 @@ void OEngine::SelectTrack(std::string path, bool selected) {
     if (selected) {
         IOTrackStore* sts = m_project->SelectTrack(path);
         if (sts) {
+            std::cout << "Select track path '" << sts->GetPath() << "'" << std::endl;
             m_backend->ControllerShowLevel(sts->GetPlayhead()->val.f);
             m_backend->ControllerShowLCDName(sts->GetName(), sts->GetColor_index());
             m_backend->ControllerShowSelect(true);
@@ -573,20 +576,20 @@ bool OEngine::EngineDropTrack() {
 }
 
 void OEngine::EngineWheelLeft() {
-    if (!m_project->GetWheelMode()) {
+    if (!m_backend->GetScrub()) {
         m_backend->Locate(m_backend->GetFrame() - (m_project->GetStepMode() ? 4 : 120));
     }
     else {
-        EngineSelectPrevTrack();
+        EngineZoomOut();
     }
 }
 
 void OEngine::EngineWheelRight() {
-    if (!m_project->GetWheelMode()) {
+    if (!m_backend->GetScrub()) {
         m_backend->Locate(m_backend->GetFrame() + (m_project->GetStepMode() ? 4 : 120));
     }
     else {
-        EngineSelectNextTrack();
+        EngineZoomIn();
     }
 }
 
@@ -623,4 +626,12 @@ void OEngine::EngineMarker(bool val) {
 
 void OEngine::EngineCenterThin() {
     OnCenterThin();
+}
+
+void OEngine::EngineZoomIn() {
+    OnZoomIn();
+}
+
+void OEngine::EngineZoomOut() {
+    OnZoomOut();
 }

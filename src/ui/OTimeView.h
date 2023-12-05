@@ -44,6 +44,8 @@ public:
     int GetClickFrame();
     void ScaleView();
         
+    void ZoomIn();
+    void ZoomOut();
 
     sigc::signal<void> signal_zoom_changed;
     sigc::signal<void> signal_pos_changed;

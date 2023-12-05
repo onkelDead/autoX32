@@ -115,3 +115,15 @@ void OTimeView::on_timedraw_zoom_changed() {
 int OTimeView::GetClickFrame() {
     return m_timedraw->GetClickFrame();
 }
+
+void OTimeView::ZoomIn() {
+    m_timedraw->ZoomIn();
+    ScaleView();
+    signal_zoom_changed.emit();
+}
+
+void OTimeView::ZoomOut() {
+    m_timedraw->ZoomOut();
+    ScaleView();
+    signal_zoom_changed.emit();
+}

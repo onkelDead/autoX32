@@ -78,6 +78,8 @@ public:
     void LoopEnd();
     bool GetLoopState();
     void SetLoopState(bool);
+    
+    bool GetScrub() { return m_scrub; }
 
     jack_client_t *m_jack_client = nullptr;
 

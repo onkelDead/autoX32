@@ -35,6 +35,9 @@ public:
     void SetMaxFrames(gint);
 
     void EnableZoom(bool val);
+    
+    void ZoomIn();
+    void ZoomOut();
 
     void SetLoopStart();    
     int GetLoopStart();

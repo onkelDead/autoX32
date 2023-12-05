@@ -65,6 +65,8 @@ public:
     virtual void OnMarkerEnd() {}
     virtual void OnDropTrack() {}
     virtual void OnCenterThin() {}
+    virtual void OnZoomIn() {};
+    virtual void OnZoomOut() {};
     
 protected:
     OConfig m_config;
@@ -111,6 +113,10 @@ protected:
     void EngineWheelMode();
     
     void EngineCenterThin();
+    
+    void EngineZoomIn();
+    void EngineZoomOut();
+    
     
 protected:
     bool m_playing = false;

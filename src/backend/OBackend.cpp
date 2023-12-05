@@ -62,6 +62,9 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                         backend->Notify(CTL_CENTER_THIN);
                     }
                     break;
+                case CTL_BUTTON_F4:
+                    
+                    break;
                 case CTL_FADER_TOUCH:
                     if (backend->m_fader_touched) {
                         backend->m_fader_val = data[2];
@@ -93,7 +96,7 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                     if (data[2])
                         backend->Notify(CTL_NEXT_TRACK);
                     break;
-                case CTL_BUTTON_SCRUB:
+                case CTL_BUTTON_CERNTER:
                     if (data[2]) {
                         backend->Notify(CTL_WHEEL_MODE);
                     }
@@ -137,12 +140,26 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                     }
                     break;
                 case CTL_BUTTON_KNOB:
-                    if (data[2] == 0x7f) {
-                        backend->Notify(CTL_KNOB);
+                    switch (data[2]) {
+                        case 0x7f:
+                            backend->Notify(CTL_KNOB);
+                            break;
                     }
+                case CTL_GAIN:
+                    switch(data[2]) {
+                        case 0x01:
+                            backend->Notify(CTL_PREV_TRACK);
+                            break;
+                        case 0x41:
+                            backend->Notify(CTL_NEXT_TRACK);
+                            break;
+                    }                            
+                    break;
+                case CTL_BUTTON_SCRUB:
+                    backend->Notify(data[2] == 0 ? CTL_SCRUB_OFF : CTL_SCRUB_ON);
                     break;
                 default:
-                    printf("uncaught 0xb0 0x%02x\n", data[1]);
+                    printf("uncaught 0xb0 0x%02x 0x%02x\n", data[1], data[2]);
                     break;
             }
             return 1;

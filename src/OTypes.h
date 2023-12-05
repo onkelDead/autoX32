@@ -90,6 +90,8 @@ enum E_OPERATION {
     marker_start,
     marker_end,
     drop_track,
+    zoom_in,
+    zoom_out,
 };
 
 enum E_TRANSPORT_STATE {

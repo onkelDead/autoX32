@@ -110,6 +110,8 @@ public:
     virtual void OnMarkerEnd();
     virtual void OnDropTrack();
     virtual void OnCenterThin();
+    virtual void OnZoomIn();
+    virtual void OnZoomOut();    
     
     /// operations
     void ApplyWindowSettings();

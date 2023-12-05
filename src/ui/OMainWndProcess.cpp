@@ -146,7 +146,14 @@ void OMainWnd::OnUIOperation() {
                 }
             }
                 break;
+            case E_OPERATION::zoom_out:
+                m_timeview->ZoomOut();
+                break;
+            case E_OPERATION::zoom_in:
+                m_timeview->ZoomIn();
+                break;
             default:
+                std::cerr << "uncaught UI event " << op->event << std::endl;
                 break;
         }
     }

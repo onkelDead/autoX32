@@ -95,12 +95,12 @@ static ctl_command s_f6 = {
 
 static ctl_command s_scrub = {
     3,
-    { 0x90, 0x65, 0x7f}
+    { 0xb0, 0x1d, 0x7f}
 };
 
 static ctl_command s_wheel_mode = {
     3,
-    { 0xB0, CTL_BUTTON_SCRUB, 0x00}
+    { 0xB0, CTL_BUTTON_CERNTER, 0x00}
 };
 
 static ctl_command s_select = {
@@ -176,11 +176,11 @@ static int process(jack_nframes_t nframes, void *arg) {
         for (i = 0; i < event_count; i++) {
             jack_midi_event_get(&in_event, port_buf, i);
             if (!process_mmc_event(in_event.buffer, in_event.size, ((OJack*) arg))) {
-                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
-                for (size_t j = 0; j < in_event.size; j++) {
-                    printf("%02x ", in_event.buffer[j]);
-                }
-                printf("\n");
+//                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
+//                for (size_t j = 0; j < in_event.size; j++) {
+//                    printf("%02x ", in_event.buffer[j]);
+//                }
+//                printf("\n");
             }
         }
     }
@@ -191,11 +191,11 @@ static int process(jack_nframes_t nframes, void *arg) {
         for (i = 0; i < event_count; i++) {
             jack_midi_event_get(&in_event, port_buf, i);
             if (!process_mtc_event(in_event.buffer, ((OJack*) arg))) {
-                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
-                for (size_t j = 0; j < in_event.size; j++) {
-                    printf("%02x ", in_event.buffer[j]);
-                }
-                printf("\n");
+//                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
+//                for (size_t j = 0; j < in_event.size; j++) {
+//                    printf("%02x ", in_event.buffer[j]);
+//                }
+//                printf("\n");
             }
         }
     }

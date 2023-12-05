@@ -52,11 +52,13 @@
 #define CTL_BUTTON_STOP         0x16
 #define CTL_BUTTON_PLAY         0x17
 #define CTL_BUTTON_TEACH        0x18
+#define CTL_BUTTON_SCRUB        0x1d
 #define CTL_CURSOR_UP           0x1e
-#define CTL_BUTTON_SCRUB        0x20
+#define CTL_BUTTON_CERNTER      0x20
 #define CTL_CURSOR_DOWN         0x22
 #define CTL_FADER_TOUCH         0x46
 #define CTL_WHEEL_LEFT_RIGHT    0x58
+#define CTL_GAIN                0x50
 
 class IOBackend {
 public:
@@ -121,7 +123,8 @@ public:
     bool m_scrub = false;
     int m_shuffle_speed = 0;
     bool m_drop_mode = false;
-    
+
+    virtual bool GetScrub() = 0;
     
 protected: 
 

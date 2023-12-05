@@ -205,3 +205,15 @@ void OTimeDraw::SetSignalPosChange(IOTimeView *t) {
 int OTimeDraw::GetClickFrame() {
     return m_click_frame;
 }
+
+void OTimeDraw::ZoomIn() {
+    int s = m_daw_time->m_viewend - m_daw_time->m_viewstart;
+    m_daw_time->m_viewstart += (s/5);
+    m_daw_time->m_viewend -= (s/5);
+}
+
+void OTimeDraw::ZoomOut() {
+    int s = m_daw_time->m_viewend - m_daw_time->m_viewstart;
+    m_daw_time->m_viewstart -= (s/5);
+    m_daw_time->m_viewend += (s/5);    
+}
