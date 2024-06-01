@@ -169,8 +169,8 @@ void ODAW::SetKeepOn(int val) {
 void ODAW::ProcessCmd(const char *entry, lo_message msg) {
     DAW_PATH c = DAW_PATH::unknown;
 
-//    std::cout << "Path: " << entry << " - ";
-//    lo_message_pp(msg);
+    std::cout << "Path: " << entry << " - ";
+    lo_message_pp(msg);
     
     if (0 == strcmp("/position/samples", entry)) {
         int argc = lo_message_get_argc(msg);

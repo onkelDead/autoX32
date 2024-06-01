@@ -252,7 +252,7 @@ void OEngine::OnJackEvent() {
 #ifdef PERF_ONJACKEVENT    
     auto start = std::chrono::steady_clock::now();
 #endif    
-    IOTrackStore* sts = m_project->GetTrackSelected();
+    IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
     JACK_EVENT event;
     while (!m_jackqueue.empty()) {
         m_jackqueue.front_pop(&event);
@@ -298,9 +298,10 @@ void OEngine::OnJackEvent() {
                 EngineFader();
                 break;
             case CTL_TOUCH_RELEASE:
-                if (sts != nullptr && sts->IsRecording()) {
-                    sts->SetRecording(false);
-                    m_backend->ControllerShowRec(false);
+                if (pSelectedTrack != nullptr && pSelectedTrack->IsRecording()) {
+//                    pSelectedTrack->SetRecording(false);
+//                    m_backend->ControllerShowRec(false);
+                    EngineToggleTrackRecord();
                 }
                 break;
             case CTL_TEACH_MODE:
@@ -539,16 +540,16 @@ void OEngine::EngineUnselectTrack() {
 }
 
 void OEngine::EngineFader() {
-    IOTrackStore* sts = m_project->GetTrackSelected();
-    if (sts) {
-        if (m_project->GetTeachActive() && !sts->IsRecording()) {
-            sts->SetRecording(true);
+    IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
+    if (pSelectedTrack) {
+        if (m_project->GetTeachActive() && !pSelectedTrack->IsRecording()) {
+            pSelectedTrack->SetRecording(true);
         }                    
-        IOscMessage* msg = sts->GetMessage();
+        IOscMessage* msg = pSelectedTrack->GetMessage();
         msg->GetVal(0)->SetFloat((float) m_backend->m_fader_val / 127.);
-        if (sts->IsRecording()) {
+        if (pSelectedTrack->IsRecording()) {
             m_mixer->SendFloat(msg->GetPath(), msg->GetVal(0)->GetFloat());
-            sts->ProcessMsg(msg, m_backend->GetFrame());
+            pSelectedTrack->ProcessMsg(msg, m_backend->GetFrame());
         }
         m_backend->ControllerShowLevel(msg->GetVal(0)->GetFloat());
     }
