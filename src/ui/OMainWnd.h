@@ -111,8 +111,9 @@ public:
     virtual void OnDropTrack();
     virtual void OnCenterThin();
     virtual void OnZoomIn();
-    virtual void OnZoomOut();    
-    
+    virtual void OnZoomOut();   
+    virtual void OnZoomLeft();
+    virtual void OnZoomRight();       
     /// operations
     void ApplyWindowSettings();
     bool ConnectMixer(std::string);

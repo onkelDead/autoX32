@@ -65,6 +65,8 @@ enum JACK_EVENT {
     CTL_SHUTDOWN,
     CTL_SAVE,
     CTL_CENTER_THIN,
+    CTL_FADER_PREV,
+    CTL_FADER_NEXT,
 };
 
 enum DAW_PATH {
@@ -92,6 +94,8 @@ enum E_OPERATION {
     drop_track,
     zoom_in,
     zoom_out,
+    zoom_left,
+    zoom_right,
 };
 
 enum E_TRANSPORT_STATE {

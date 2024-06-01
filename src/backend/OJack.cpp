@@ -38,7 +38,7 @@ jack_port_t *ctl_out_port;
 static jack_midi_data_t midi_playstop[] = {0xf0, 0x7f, 0x00, 0x06, 0x03, 0xf7};
 
 static bool doLocate = false;
-static jack_midi_data_t locate[] = {0xf0, 0x7f, 0x7e, 0x06, 0x44, 0x06, 0x01, 0, 0, 0, 0, 0, 0xf7};
+static jack_midi_data_t locate[] = {0xf0, 0x7f, 0x7f, 0x06, 0x44, 0x06, 0x01, 0, 0, 0, 0, 0, 0xf7};
 static bool doShuffle = false;
 static jack_midi_data_t shuffle[] = {0xF0, 0x7F, 0x7e, 0x06, 0x47, 0x03, 0b00000000, 0x00, 0x00, 0xF7};
 
@@ -100,7 +100,7 @@ static ctl_command s_scrub = {
 
 static ctl_command s_wheel_mode = {
     3,
-    { 0xB0, CTL_BUTTON_CERNTER, 0x00}
+    { 0xB0, CTL_BUTTON_CENTER, 0x00}
 };
 
 static ctl_command s_select = {

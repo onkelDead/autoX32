@@ -374,6 +374,12 @@ void OEngine::OnJackEvent() {
             case CTL_CENTER_THIN:
                 EngineCenterThin();
                 break;
+            case CTL_FADER_NEXT:
+                EngineFaderNext();
+                break;
+            case CTL_FADER_PREV:
+                EngineFaderPrev();
+                break;
         }
     }
 #ifdef PERF_ONJACKEVENT    
@@ -450,7 +456,9 @@ void OEngine::EnginePlay(bool mmc) {
 void OEngine::EngineStop(bool mmc) {
     m_playing = false;
     m_backend->Stop(mmc);
-    m_project->SetPlaying(m_playing);   
+    m_project->SetPlaying(m_playing); 
+    m_project->StopRecord();
+   
     if (m_project->GetTrackSelected()) m_backend->ControllerShowRec(false);
     if (m_cycle) {
         m_cycle = false;
@@ -491,8 +499,13 @@ void OEngine::EngineTeachMode() {
 }
 
 void OEngine::EngineHome() {
-    if (!m_marker)
+    if (!m_marker) {
+//        if (m_project->GetPlaying()) { 
+//            OnStop();
+//            m_backend->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
+//        }
         m_backend->Locate(m_project->GetTimeRange()->m_loopstart);
+    }
     else {
         m_project->GetTimeRange()->m_loopstart = m_backend->GetFrame();
         m_project->GetTimeRange()->m_dirty = true;    
@@ -552,6 +565,8 @@ void OEngine::EngineFader() {
             pSelectedTrack->ProcessMsg(msg, m_backend->GetFrame());
         }
         m_backend->ControllerShowLevel(msg->GetVal(0)->GetFloat());
+        if (!m_project->GetPlaying())
+            OnTrackUpdate(pSelectedTrack);
     }
 }
 
@@ -577,20 +592,26 @@ bool OEngine::EngineDropTrack() {
 }
 
 void OEngine::EngineWheelLeft() {
-    if (!m_backend->GetScrub()) {
-        m_backend->Locate(m_backend->GetFrame() - (m_project->GetStepMode() ? 4 : 120));
+    if (m_backend->GetScrub()) {
+        EngineZoomOut();
+    }
+    else if (m_project->GetWheelMode()) {
+        EngineZoomLeft();
     }
     else {
-        EngineZoomOut();
+        m_backend->Locate(m_backend->GetFrame() - (m_project->GetStepMode() ? 4 : 120));
     }
 }
 
 void OEngine::EngineWheelRight() {
-    if (!m_backend->GetScrub()) {
-        m_backend->Locate(m_backend->GetFrame() + (m_project->GetStepMode() ? 4 : 120));
-    }
-    else {
+    if (m_backend->GetScrub()) {
         EngineZoomIn();
+    }
+    else if (m_project->GetWheelMode()) {
+        EngineZoomRight();
+    }    
+    else {
+        m_backend->Locate(m_backend->GetFrame() + (m_project->GetStepMode() ? 4 : 120));
     }
 }
 
@@ -631,8 +652,40 @@ void OEngine::EngineCenterThin() {
 
 void OEngine::EngineZoomIn() {
     OnZoomIn();
+    OnLocate(false);
 }
 
 void OEngine::EngineZoomOut() {
     OnZoomOut();
+    OnLocate(false);
+}
+
+void OEngine::EngineZoomLeft() {
+    OnZoomLeft();
+    OnLocate(false);
+}
+
+void OEngine::EngineZoomRight() {
+    OnZoomRight();
+    OnLocate(false);
+}
+
+void OEngine::EngineFaderNext() {
+    IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
+    if (pSelectedTrack) {
+        if (pSelectedTrack->GetPlayhead()->next) {
+            m_backend->SetFrame(pSelectedTrack->GetPlayhead()->next->time + 1);
+            EngineLocate(false);
+        }
+    }    
+}
+
+void OEngine::EngineFaderPrev() {
+    IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
+    if (pSelectedTrack) {
+        if (pSelectedTrack->GetPlayhead()->prev) {
+            m_backend->SetFrame(pSelectedTrack->GetPlayhead()->prev->time);
+            EngineLocate(false);
+        }
+    }      
 }

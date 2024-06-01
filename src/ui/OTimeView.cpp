@@ -127,3 +127,15 @@ void OTimeView::ZoomOut() {
     ScaleView();
     signal_zoom_changed.emit();
 }
+
+void OTimeView::ZoomLeft() {
+    m_timedraw->ZoomLeft();
+    ScaleView();
+    signal_zoom_changed.emit();
+}
+
+void OTimeView::ZoomRight() {
+    m_timedraw->ZoomRight();
+    ScaleView();
+    signal_zoom_changed.emit();
+}

@@ -39,6 +39,9 @@ public:
     void ZoomIn();
     void ZoomOut();
 
+    void ZoomLeft();
+    void ZoomRight();
+
     void SetLoopStart();    
     int GetLoopStart();
     void SetLoopEnd();

@@ -217,3 +217,15 @@ void OTimeDraw::ZoomOut() {
     m_daw_time->m_viewstart -= (s/5);
     m_daw_time->m_viewend += (s/5);    
 }
+
+void OTimeDraw::ZoomLeft() {
+    int s = m_daw_time->m_viewend - m_daw_time->m_viewstart;
+    m_daw_time->m_viewstart -= (s/5);
+    m_daw_time->m_viewend -= (s/5);
+}
+
+void OTimeDraw::ZoomRight() {
+    int s = m_daw_time->m_viewend - m_daw_time->m_viewstart;
+    m_daw_time->m_viewstart += (s/5);
+    m_daw_time->m_viewend += (s/5);    
+}

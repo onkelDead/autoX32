@@ -67,6 +67,8 @@ public:
     virtual void OnCenterThin() {}
     virtual void OnZoomIn() {};
     virtual void OnZoomOut() {};
+    virtual void OnZoomLeft() {};
+    virtual void OnZoomRight() {};
     
 protected:
     OConfig m_config;
@@ -99,6 +101,9 @@ protected:
     void EngineMarker(bool);
     
     void EngineFader();
+    
+    void EngineFaderNext();
+    void EngineFaderPrev();
 
     void EngineSelectNextTrack();
     void EngineSelectPrevTrack();    
@@ -116,6 +121,8 @@ protected:
     
     void EngineZoomIn();
     void EngineZoomOut();
+    void EngineZoomLeft();
+    void EngineZoomRight();
     
     
 protected:

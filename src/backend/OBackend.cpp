@@ -88,6 +88,14 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                     else
                         backend->Notify(CTL_MARKER_RELEASE);
                     break;
+                case CTL_BUTTON_FADER_PREV:
+                    if (data[2])
+                        backend->Notify(CTL_FADER_PREV);
+                    break;
+                case CTL_BUTTON_FADER_NEXT:
+                    if (data[2])
+                        backend->Notify(CTL_FADER_NEXT);
+                    break;
                 case CTL_CURSOR_UP:
                     if (data[2])
                         backend->Notify(CTL_PREV_TRACK);
@@ -96,7 +104,7 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                     if (data[2])
                         backend->Notify(CTL_NEXT_TRACK);
                     break;
-                case CTL_BUTTON_CERNTER:
+                case CTL_BUTTON_CENTER:
                     if (data[2]) {
                         backend->Notify(CTL_WHEEL_MODE);
                     }

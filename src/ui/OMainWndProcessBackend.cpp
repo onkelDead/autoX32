@@ -79,3 +79,14 @@ void OMainWnd::OnZoomIn() {
 void OMainWnd::OnZoomOut() {
     PublishUiEvent(E_OPERATION::zoom_out, NULL);
 }
+
+void OMainWnd::OnZoomLeft() {
+    PublishUiEvent(E_OPERATION::zoom_left, NULL);
+}
+
+void OMainWnd::OnZoomRight() {
+    PublishUiEvent(E_OPERATION::zoom_right, NULL);
+}
+
+
+

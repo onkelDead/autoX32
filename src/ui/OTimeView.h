@@ -46,6 +46,8 @@ public:
         
     void ZoomIn();
     void ZoomOut();
+    void ZoomLeft();
+    void ZoomRight();
 
     sigc::signal<void> signal_zoom_changed;
     sigc::signal<void> signal_pos_changed;
