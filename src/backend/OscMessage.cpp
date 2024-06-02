@@ -49,7 +49,7 @@ OscMessage::~OscMessage() {
         free(m_types);
 }
 
-OscMessage::OscMessage(char const* path, const char* types) {
+OscMessage::OscMessage(std::string path, const char* types) {
     m_path = path;
     m_types = strdup(types);
     int i = 0;

@@ -329,11 +329,11 @@ bool OX32::GetCachedValue(std::string path, std::string* val) {
     return m_cache.GetCachedValue(path, val);
 }
 
-IOscMessage* OX32::AddCacheMessage(const char* path, const char* types) {
+IOscMessage* OX32::AddCacheMessage(std::string path, const char* types) {
     return m_cache.AddCacheMessage(path, types);
 }
 
-IOscMessage* OX32::AddCacheMessage(const char* path, const char* types, const char* value) {
+IOscMessage* OX32::AddCacheMessage(std::string path, const char* types, const char* value) {
     
     IOscMessage* msg = m_cache.GetCachedMsg(path);
     if (msg == nullptr) {

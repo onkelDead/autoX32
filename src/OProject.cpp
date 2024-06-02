@@ -277,10 +277,10 @@ IOTrackStore* OProject::NewTrack(IOscMessage* msg) {
     IOTrackStore* trackstore = new OTrackStore(msg);
     m_tracks[msg->GetPath()] = trackstore;
     std::string conf_name = trackstore->GetConfigRequestName();
-    m_mixer->AddCacheMessage(conf_name.c_str(), "s")->SetTrackstore(trackstore);
+    m_mixer->AddCacheMessage(conf_name, "s")->SetTrackstore(trackstore);
     m_mixer->Send(conf_name);
     conf_name = trackstore->GetConfigRequestColor();
-    m_mixer->AddCacheMessage(conf_name.c_str(), "i")->SetTrackstore(trackstore);
+    m_mixer->AddCacheMessage(conf_name, "i")->SetTrackstore(trackstore);
     m_mixer->Send(conf_name);      
     return trackstore;
 }

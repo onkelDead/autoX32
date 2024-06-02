@@ -56,8 +56,8 @@ public:
     
     void PauseCallbackHandler(bool);
     
-    IOscMessage* AddCacheMessage(const char*, const char*);
-    IOscMessage* AddCacheMessage(const char*, const char*, const char*);
+    IOscMessage* AddCacheMessage(std::string, const char*);
+    IOscMessage* AddCacheMessage(std::string, const char*, const char*);
 
     void ReleaseCacheMessage(std::string);
     IOscMessage* GetCachedMessage(std::string);

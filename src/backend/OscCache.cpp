@@ -405,12 +405,12 @@ bool OscCache::GetCachedValue(std::string path, std::string* result) {
     }
 }
 
-IOscMessage* OscCache::AddCacheMessage(const char* path, const char* types) {
+IOscMessage* OscCache::AddCacheMessage(std::string path, const char* types) {
     std::lock_guard<std::mutex> lock(m_mutex);
     return m_cache[path] = new OscMessage(path, types);
 }
 
-IOscMessage* OscCache::AddCacheMessage(const char* path, const char* types, const char* value) {
+IOscMessage* OscCache::AddCacheMessage(std::string path, const char* types, const char* value) {
     
     IOscMessage* msg = GetCachedMsg(path);
     if (msg == nullptr) {
@@ -438,7 +438,7 @@ void OscCache::ReleaseCacheMessage(std::string path) {
     }
 }
 
-IOscMessage* OscCache::GetCachedMsg(const char* path) {
+IOscMessage* OscCache::GetCachedMsg(std::string path) {
     if (m_cache.contains(path))
         return m_cache[path];
     return nullptr;

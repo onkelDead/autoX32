@@ -26,7 +26,7 @@ class OscMessage : public IOscMessage {
 public:
     OscMessage();
     OscMessage(const OscMessage& orig);
-    OscMessage(char const*, const char*);
+    OscMessage(std::string, const char*);
     
     virtual ~OscMessage();
 

@@ -37,6 +37,8 @@ public:
 
     void Play(bool);
     void Stop(bool);
+    void Locate(int);
+    void Shuffle(bool);
     
     void ControllerReset();
     
@@ -62,8 +64,6 @@ public:
     void ControllerCustom(uint8_t c, uint8_t a, uint8_t b);
     void ControllerShowActive(bool);
     
-    void Locate(int);
-    void Shuffle(bool);
 
     OMidiMtc* GetMidiMtc() { return &m_midi_mtc; }
     

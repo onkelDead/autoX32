@@ -39,8 +39,8 @@ public:
     virtual void SetMessageHandler(IOMessageHandler* MessageHandler) = 0;
     virtual void PauseCallbackHandler(bool) = 0;
     
-    virtual IOscMessage* AddCacheMessage(const char*, const char*) = 0;
-    virtual IOscMessage* AddCacheMessage(const char*, const char*, const char*) = 0;
+    virtual IOscMessage* AddCacheMessage(std::string, const char*) = 0;
+    virtual IOscMessage* AddCacheMessage(std::string, const char*, const char*) = 0;
     virtual void ReleaseCacheMessage(std::string) = 0;
     virtual IOscMessage* GetCachedMessage(std::string   ) = 0;
     

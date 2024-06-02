@@ -47,8 +47,8 @@ public:
     OscCache(const OscCache& orig);
     virtual ~OscCache();
     
-    IOscMessage* AddCacheMessage(const char*, const char*);
-    IOscMessage* AddCacheMessage(const char*, const char*, const char*);
+    IOscMessage* AddCacheMessage(std::string, const char*);
+    IOscMessage* AddCacheMessage(std::string, const char*, const char*);
     void ReleaseCacheMessage(std::string);
     
     bool NewMessage(IOscMessage* msg);
@@ -66,7 +66,7 @@ public:
         m_callback_handler = callback_handler;
     }
     
-    IOscMessage* GetCachedMsg(const char*);
+    IOscMessage* GetCachedMsg(std::string);
     
     void ReadAllFromMixer(IOMixer*);
     void WriteAllToMixer(IOMixer*);

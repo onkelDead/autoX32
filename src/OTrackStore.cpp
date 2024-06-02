@@ -97,6 +97,7 @@ void OTrackStore::AddEntry(int timepos) {
     } else {
         //printf("updateEntry %d\n", timepos);
         InternalSetCmdValue(entry);
+        m_dirty = true;
     }
 }
 
