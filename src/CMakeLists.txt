@@ -18,8 +18,12 @@ include_directories(${GTKMM_INCLUDE_DIRS} ${LO_INCLUDE_DIRS} . ui backend utils 
 link_directories(${GTKMM_LIBRARY_DIRS} ${LO_LIBRARY_DIRS})
 
 add_executable(autoX32 
-        autoX32.cpp autoX32_service.cpp OService.cpp OTrackStore.cpp OEngine.cpp OProject.cpp
-        backend/OBackend.cpp
+        autoX32.cpp 
+        autoX32_service.cpp 
+        OService.cpp OTrackStore.cpp 
+        OEngine.cpp 
+        OProject.cpp
+        
         backend/OButton.cpp
         backend/OMidiMtc.cpp
         backend/ODAW.cpp
