@@ -36,6 +36,8 @@ OService::~OService() {
 
 void OService::StartProcessing() {
     
+    m_project->Load(m_newLocation);
+    
     StartEngine(this);
     
     m_active = true;
@@ -54,7 +56,7 @@ void OService::StartProcessing() {
     m_backend->ControllerReset();
     
     StopEngine();
-    m_project->Save(m_daw->GetLocation());
+    m_project->Save();
 
 }
 

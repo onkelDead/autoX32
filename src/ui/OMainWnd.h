@@ -62,6 +62,7 @@ public:
 
     /// menu events
     void on_menu_file_connection();
+    void on_menu_file_open();
     void on_menu_file_exit();
     void on_menu_file_about();
 

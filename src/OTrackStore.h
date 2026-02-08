@@ -32,6 +32,7 @@ public:
 
     // overrides
     void AddEntry(int timepos);
+    void AddEntry();
     void Clear();
     void RemoveEntry(track_entry*);
     track_entry* GetEntryAtPosition(int pos, bool seek);
@@ -60,6 +61,19 @@ public:
 
     inline void SetRecording(bool val) {
         m_record = val;
+    }
+
+    inline bool IsMuted() {
+        return m_muted;
+    }
+
+    inline void ForceUpdate(bool val) { 
+        m_forceUpdate = val;
+    }
+
+    inline void SetMuted(bool val) {
+        m_forceUpdate = (m_muted && !val);
+        m_muted = val;
     }
 
     inline bool IsDirty() {
@@ -133,6 +147,10 @@ public:
         m_name = name;
     }
     
+    void SetNameSuffix(std::string suffix) {
+        m_namesuffix = suffix;
+    }
+
     std::string GetPath() { return m_message->GetPath(); }
 
 private:
@@ -141,6 +159,10 @@ private:
 
     bool m_record = false;
     bool m_playing = false;
+
+    bool m_muted = false;
+
+    bool m_forceUpdate = false;
 
     track_entry* m_entries = nullptr;
     bool m_dirty = false;
@@ -160,6 +182,7 @@ private:
     std::string m_config_color_path;
     
     std::string m_name;
+    std::string m_namesuffix;
     int m_color_index;
 
     // private functions

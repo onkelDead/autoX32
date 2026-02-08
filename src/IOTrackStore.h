@@ -41,6 +41,9 @@ public:
     virtual inline void SetPlaying(bool val) = 0;
     virtual inline bool IsRecording() = 0;
     virtual inline void SetRecording(bool val) = 0;
+    virtual inline bool IsMuted() = 0;
+    virtual void ForceUpdate(bool val) = 0;
+    virtual inline void SetMuted(bool val) = 0;
     virtual inline bool IsDirty() = 0;
     virtual inline void SetDirty(bool val) = 0;
     
@@ -51,6 +54,7 @@ public:
     virtual track_entry* UpdatePos(int current, bool jump) = 0;
     
     virtual void AddEntry(int) = 0;
+    virtual void AddEntry() = 0;
     virtual void RemoveEntry(track_entry *entry) = 0; 
     virtual int GetCountEntries() = 0;
     virtual track_layout* GetLayout() = 0;
@@ -67,6 +71,8 @@ public:
     virtual std::string GetName() = 0;
     virtual void SetName(std::string name) = 0;
     virtual std::string GetPath() = 0;
+
+    virtual void SetNameSuffix(std::string) = 0;
 };
 
 #endif /* IOTRACKSTORE_H */

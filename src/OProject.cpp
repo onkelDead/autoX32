@@ -91,13 +91,15 @@ int OProject::Load(std::string location) {
     }
     context = xmlXPathNewContext(doc);
     
+    
+    
     result = xmlXPathEvalExpression(BAD_CAST "//project/states", context);
     if (!xmlXPathNodeSetIsEmpty(result->nodesetval)) {
         nodeset = result->nodesetval;
         xmlNodePtr node = nodeset->nodeTab[0];
         m_lock_teach = GetInteger(node, "lock_teach") == 0 ? false : true;
         m_teach_active = GetInteger(node, "teach_active") == 0 ? false : true;
-        m_step_mode = GetInteger(node, "step_mode") == 0 ? false : true;
+        m_step_mode = GetInteger(node, "step_mode");
         m_wheel_mode = GetInteger(node, "wheel_mode") == 0 ? false : true;
     }
     xmlXPathFreeObject(result);    
@@ -160,14 +162,21 @@ int OProject::Load(std::string location) {
         }
     }
     xmlXPathFreeObject(result);
-
+    
     xmlXPathFreeContext(context);
     xmlFreeDoc(doc);
+
+    SetLocation(location);
+    
     return 0;
 }
 
 void OProject::LoadCache(std::string location) {
     m_mixer->Load(location);
+}
+
+void OProject::Save() {
+    Save(m_location);
 }
 
 void OProject::Save(std::string location) {
@@ -277,6 +286,10 @@ IOTrackStore* OProject::NewTrack(IOscMessage* msg) {
     IOTrackStore* trackstore = new OTrackStore(msg);
     m_tracks[msg->GetPath()] = trackstore;
     std::string conf_name = trackstore->GetConfigRequestName();
+
+    // if (msg->GetPathElement(3) == "on") {
+    //     trackstore->SetNameSuffix(" Mute");
+    // }
     m_mixer->AddCacheMessage(conf_name, "s")->SetTrackstore(trackstore);
     m_mixer->Send(conf_name);
     conf_name = trackstore->GetConfigRequestColor();
@@ -347,33 +360,8 @@ std::map<std::string, IOTrackStore*> OProject::GetTracks() {
     return m_tracks;
 }
 
-bool OProject::UpdatePos(int current_time, bool seek) {
-    bool ret = false;
-
-#ifdef PERF_OProjectUpdatePos
-    auto start = std::chrono::steady_clock::now();
-#endif
-    
-    for (std::map<std::string, IOTrackStore*>::iterator it = m_tracks.begin(); it != m_tracks.end(); ++it) {
-        IOTrackStore* ts = it->second;
-
-        track_entry* e = ts->UpdatePos(current_time, seek);
-        if (e) {
-            ret |= PlayTrackEntry(ts, e) && ts == m_selectedTrack;
-        }
-    }   
-    
-#ifdef PERF_OProjectUpdatePos
-    auto end = std::chrono::steady_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
-    std::cout << "OProject::UpdatePos::Time " << seek << " difference = " << duration << "[µs]" << std::endl;    
-#endif
-   
-    return ret;
-}
-
 bool OProject::PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry) {
-    if (entry == nullptr || trackstore == nullptr)
+    if (entry == nullptr || trackstore == nullptr || trackstore->IsMuted())
         return false;
     IOscMessage* cmd = trackstore->GetMessage();
     switch (cmd->GetTypes()[0]) {

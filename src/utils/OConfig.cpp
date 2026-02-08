@@ -51,7 +51,7 @@ int OConfig::load_config() {
 
 void OConfig::create_default() {
     set_boolean("mixer-autoconnect", true);
-    set_string("mixer-host", "192.168.178.43");
+    set_string("mixer-host", "192.168.178.42");
     set_boolean("daw-autoconnect", true);
     set_string("daw-host", "localhost");
     set_string("daw-port", "3819");
@@ -62,8 +62,9 @@ void OConfig::create_default() {
     set_int("window-top", 200);
     set_int("window-left", 200);
     set_string(SETTINGS_TRACK_FILTER, "(/ch/.*/mix/(fader|pan|on))|(/dca/.*/fader)");
+    config_write_file(&m_cfg, m_conf_path);
 }
-
+    
 bool OConfig::get_boolean(const char* path) {
     config_setting_t* s;
     int ret;

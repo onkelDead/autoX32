@@ -26,8 +26,14 @@ public:
     virtual ~IOProject(){}
     virtual void SetMixer(IOMixer*) = 0;
     virtual void Save(std::string location) = 0;
+    virtual void Save() = 0;
     virtual void SaveCache(std::string location) = 0;    
     virtual int Load(std::string location) = 0;
+
+    virtual std::string GetLocation() const = 0;
+
+    virtual void SetLocation(std::string location) = 0;
+
     virtual void LoadCache(std::string location) = 0;
     virtual void Close() = 0;
     virtual std::map<std::string, IOTrackStore*> GetTracks() = 0;
@@ -35,7 +41,6 @@ public:
     virtual IOTrackStore* NewTrack(IOscMessage*) = 0;
     virtual void RemoveTrack(std::string path) = 0;
 
-    virtual bool UpdatePos(int current, bool seek) = 0;
     virtual bool PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry) = 0;
     virtual void StopRecord() = 0;
     virtual bool GetPlaying() = 0;
@@ -62,8 +67,8 @@ public:
     virtual void SetTeachActive(bool) = 0;
     virtual void ToggleTeachActive() = 0;
     
-    virtual bool GetStepMode() = 0;
-    virtual void SetStepMode(bool) = 0;
+    virtual int GetStepMode() = 0;
+    virtual void SetStepMode(int) = 0;
     virtual void ToggleStepMode() = 0;    
     
     virtual bool GetWheelMode() = 0;

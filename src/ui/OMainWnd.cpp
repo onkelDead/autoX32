@@ -78,7 +78,11 @@ void OMainWnd::on_activate() {
         exit(1);
     }
     
+
     StartEngine(this);
+
+    m_project->Load(m_newLocation);
+    OnProjectLoad();
 }
 
 OConfig* OMainWnd::GetConfig() {
@@ -91,16 +95,16 @@ bool OMainWnd::SaveProject() {
     int result = dialog.run();
 
     if (result == Gtk::RESPONSE_YES) {
-        if (m_daw->GetLocation().length() == 0) {
+        if (m_project->GetLocation().length() == 0) {
             if (SelectProjectLocation(true)) {
                 NewProject();
-                m_project->Save(m_daw->GetLocation());
+                m_project->Save(m_project->GetLocation());
                 return true;
             } else {
                 return false;
             }
         } else {
-            m_project->Save(m_daw->GetLocation());
+            m_project->Save(m_project->GetLocation());
             return true;
         }
     }
@@ -231,7 +235,7 @@ bool OMainWnd::SelectProjectLocation(bool n) {
     m_FileChooserDialog.add_button("_Select", Gtk::RESPONSE_OK);
 
     if (m_FileChooserDialog.run() == Gtk::RESPONSE_OK) {
-        m_daw->SetLocation(m_FileChooserDialog.get_filename());
+        m_project->SetLocation(m_FileChooserDialog.get_filename());
         return true;
     }
     return false;

@@ -1,0 +1,102 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "debug autoX32 service",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/home/onkel/Projects/autoX32/build/autoX32",
+            "args": ["service", "/home/onkel/Musik/Majazat"],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "debug autoX32 thin",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/home/onkel/Projects/autoX32/build/autoX32",
+            "args": ["thin", "/home/onkel/Musik/Majazat"],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "debug autoX32 Majazat",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/home/onkel/Projects/autoX32/build/autoX32",
+            "args": ["/home/onkel/Musik/Majazat"],
+            "stopAtEntry": false,
+            "cwd": "/home/onkel/Projects/autoX32",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "autoX32 debug",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/home/onkel/Projects/autoX32/build/autoX32",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "/home/onkel/Projects/autoX32",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        }        
+        
+    ]
+}

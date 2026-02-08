@@ -35,7 +35,7 @@ void process_event(snd_seq_event_t* ev, OAlsa* obj) {
     uint8_t qf[] = { 0xf1, 0x00 };
     
     if (ev->dest.port == 0 && ev->type == SND_SEQ_EVENT_SYSEX) {
-        process_mmc_event((uint8_t*) ev->data.ext.ptr, ev->data.ext.len, obj);
+        ProcessMMCEvent((uint8_t*) ev->data.ext.ptr, ev->data.ext.len, obj);
         return;
     }
     

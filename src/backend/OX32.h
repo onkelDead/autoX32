@@ -129,8 +129,8 @@ private:
     MessageCallback m_msg_callback = nullptr;
     
     IOMessageHandler* m_MessageHandler = nullptr;
-    bool m_pause_handler = true;
-    
+    bool m_pause_handler = false;
+     
     void* m_userPtr;
 
     OTimer m_timer;

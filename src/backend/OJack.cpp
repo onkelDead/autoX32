@@ -53,6 +53,11 @@ static jack_midi_data_t shuffle[] = {0xF0, 0x7F, 0x7e, 0x06, 0x47, 0x03, 0b00000
 #define SevenSeg_8 0b01111111
 #define SevenSeg_9 0b01100111
 
+static ctl_command s_bpmtime = {
+    3,
+    { 0xB0, CTL_BUTTON_BPMTIME, 0x00}
+};
+
 static ctl_command s_drop = {
     3,
     { 0xB0, CTL_BUTTON_DROP, 0x00}
@@ -66,6 +71,16 @@ static ctl_command s_stop = {
 static ctl_command s_play = {
     3,
     { 0xB0, CTL_BUTTON_PLAY, 0x41}
+};
+
+static ctl_command s_master = {
+    3,
+    { 0xB0, CTL_BUTTON_MASTER, 0x41}
+};
+
+static ctl_command s_mute = {
+    3,
+    { 0xB0, CTL_BUTTON_MUTE, 0x41}
 };
 
 static ctl_command s_record = {
@@ -167,37 +182,21 @@ static ctl_command s_custom = {
 static int process(jack_nframes_t nframes, void *arg) {
 
     OJack* jack = (OJack*) arg;
+    jack_midi_event_t in_event;
 
     unsigned int i;
     void *port_buf = jack_port_get_buffer(mmc_in_port, nframes);
-    jack_midi_event_t in_event;
     jack_nframes_t event_count = jack_midi_get_event_count(port_buf);
-    if (event_count > 0) {
-        for (i = 0; i < event_count; i++) {
-            jack_midi_event_get(&in_event, port_buf, i);
-            if (!process_mmc_event(in_event.buffer, in_event.size, ((OJack*) arg))) {
-//                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
-//                for (size_t j = 0; j < in_event.size; j++) {
-//                    printf("%02x ", in_event.buffer[j]);
-//                }
-//                printf("\n");
-            }
-        }
+    for (i = 0; i < event_count; i++) {
+        jack_midi_event_get(&in_event, port_buf, i);
+        jack->ProcessMMCEvent(in_event.buffer, in_event.size);
     }
 
     port_buf = jack_port_get_buffer(mtc_port, nframes);
     event_count = jack_midi_get_event_count(port_buf);
-    if (event_count > 0) {
-        for (i = 0; i < event_count; i++) {
-            jack_midi_event_get(&in_event, port_buf, i);
-            if (!process_mtc_event(in_event.buffer, ((OJack*) arg))) {
-//                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
-//                for (size_t j = 0; j < in_event.size; j++) {
-//                    printf("%02x ", in_event.buffer[j]);
-//                }
-//                printf("\n");
-            }
-        }
+    for (i = 0; i < event_count; i++) {
+        jack_midi_event_get(&in_event, port_buf, i);
+        jack->ProcessMTCEvent(in_event.buffer);
     }
 
     port_buf = jack_port_get_buffer(mmc_out_port, nframes);
@@ -236,21 +235,9 @@ static int process(jack_nframes_t nframes, void *arg) {
 
     port_buf = jack_port_get_buffer(ctl_in_port, nframes);
     event_count = jack_midi_get_event_count(port_buf);
-    if (event_count > 0) {
-
-        for (i = 0; i < event_count; i++) {
-            jack_midi_event_get(&in_event, port_buf, i);
-            if (!process_ctl_event(in_event.buffer, in_event.size, ((OJack*) arg))) {
-#if 0               
-                printf("Onkel Controller in: have %d events\n", event_count);
-                printf("    event %d time is %d size is %ld\n    ", i, in_event.time, in_event.size);
-                for (size_t j = 0; j < in_event.size; j++) {
-                    printf("%02x ", in_event.buffer[j]);
-                }
-                printf("\n");
-#endif                
-            }
-        }
+    for (i = 0; i < event_count; i++) {
+        jack_midi_event_get(&in_event, port_buf, i);
+        jack->ProcessControllerEvent(in_event.buffer, in_event.size);
     }
     return 0;
 }
@@ -330,6 +317,41 @@ void on_register_port(jack_port_id_t port, int reg, void *arg) {
     }
 }
 
+OJack::OJack(OConfig* config) {
+    m_config = config;
+
+    m_buttons[CTL_BUTTON_KNOB] = new OButton(CTL_KNOB);
+    m_buttons[CTL_BUTTON_F6] = new OButton(CTL_SAVE, CTL_SHUTDOWN);
+    m_buttons[CTL_BUTTON_PLAY] = new OButton(CTL_PLAY);
+    m_buttons[CTL_BUTTON_STOP] = new OButton(CTL_PLAY);
+    m_buttons[CTL_BUTTON_F1] = new OButton(CTL_TEACH_MODE);
+    m_buttons[CTL_BUTTON_F2] = new OButton(CTL_STEP_MODE);
+    m_buttons[CTL_BUTTON_F3] = new OButton(CTL_CENTER_THIN);
+    m_buttons[CTL_BUTTON_FADER_PREV] = new OButton(CTL_FADER_PREV);
+    m_buttons[CTL_BUTTON_FADER_NEXT] = new OButton(CTL_FADER_NEXT);
+    m_buttons[CTL_CURSOR_UP] = new OButton(CTL_PREV_TRACK);
+    m_buttons[CTL_CURSOR_DOWN] = new OButton(CTL_NEXT_TRACK);
+    m_buttons[CTL_BUTTON_TEACH] = new OButton(CTL_TEACH_PRESS, CTL_TEACH_RELEASE, PRESS_RELEASE);
+    m_buttons[CTL_BUTTON_MARKER] = new OButton(CTL_MARKER_PRESS, CTL_MARKER_RELEASE, PRESS_RELEASE);
+    m_buttons[CTL_BUTTON_SCRUB] = new OButton(CTL_SCRUB_ON, CTL_SCRUB_OFF, PRESS_RELEASE);
+    m_buttons[CTL_BUTTON_CLICK] = new OButton(CTL_CLICK);
+    m_buttons[CTL_BUTTON_CENTER] = new OButton(CTL_WHEEL_MODE);
+    m_buttons[CTL_BUTTON_START] = new OButton(CTL_HOME);
+    m_buttons[CTL_BUTTON_END] = new OButton(CTL_END);
+    m_buttons[CTL_BUTTON_CYCLE] = new OButton(CTL_LOOP);
+    m_buttons[CTL_BUTTON_MASTER] = new OButton(CTL_TOGGLE_MASTER);
+    m_buttons[CTL_BUTTON_SELECT] = new OButton(CTL_UNSELECT);
+    m_buttons[CTL_BUTTON_MUTE] = new OButton(CTL_TOGGLE_MUTE);
+    m_buttons[CTL_BUTTON_REC] = new OButton(CTL_TOGGLE_REC);
+    m_buttons[CTL_BUTTON_DROP] = new OButton(CTL_DROP_TRACK);
+    m_buttons[CTL_GAIN] = new OButton(CTL_PREV_TRACK, CTL_NEXT_TRACK, KNOB);
+    m_buttons[CTL_WHEEL_LEFT_RIGHT] = new OButton(CTL_WHEEL_LEFT, CTL_WHEEL_RIGHT, KNOB);
+
+    m_buttons[CTL_FADER_TOUCHED] = new OButton(CTL_TOUCH, CTL_TOUCH_RELEASE, TOUCH);
+
+    m_buttons[CTL_FADER_TOUCH] = new OButton(CTL_FADER, &m_fader_val);
+}
+
 int OJack::Connect(IOJackHandler* wnd) {
     int errcode;
     
@@ -394,12 +416,13 @@ int OJack::Connect(IOJackHandler* wnd) {
 }
 
 void OJack::ControllerReset() {
+    ControllerShowBpmTime(false);
     ControllerClearMtc();
     ControllerShowPlayState(E_TRANSPORT_STATE::OFF);
     ControllerShowTeach(false);
     ControllerShowRec(false);
     ControllerShowTeachMode(false);
-    ControllerShowStepMode(false);
+    ControllerShowStepMode(0);
     ControllerShowWheelMode(false);
     ControllerShowCycle(false);
     ControllerShowMarker(false);
@@ -418,6 +441,59 @@ void OJack::ControllerReset() {
 void OJack::Disconnect() {
     jack_deactivate(m_jack_client);
     jack_client_close(m_jack_client);
+}
+
+int OJack::ProcessMMCEvent(uint8_t* data, size_t len) {
+
+    if (len > 4) {
+        switch (data[4]) {
+            case 1:
+                Notify(MMC_STOP);
+                break;
+            case 2:
+                Notify(MMC_PLAY);
+                break;
+            case 3:
+                Notify(MMC_PLAY);
+                break;
+            case 0x44:
+                break;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int OJack::ProcessMTCEvent(uint8_t* data) {
+
+    if (data[0] == 0xf1) {
+        QuarterFrame(data[1]);
+        Notify(MTC_QUARTER_FRAME);
+    } else if (data[0] == 0xf0) {
+        GetMidiMtc()->FullFrame(data);
+        Notify(MTC_COMPLETE);
+    }
+    return 1;
+}
+
+int OJack::ProcessControllerEvent(uint8_t* data, size_t size)
+{
+    if (size == 3) {
+#ifdef LOG_CTRL_EVENTS        
+        std::ios_base::fmtflags f( cout.flags() );  // save flags state
+        cout << "process_ctl_event: c:" << hex << (int)data[0] << " b:" << hex << (int)data[1] << " v:" << hex << (int)data[2] << endl;
+        cout.flags( f );  // restore flags state
+#endif
+        auto b = m_buttons.find(data[1]);
+        if (b != m_buttons.end()) {
+
+            b->second->Process(data, this);
+
+            return 1;
+        }
+        printf("uncaught 0x%02x 0x%02x 0x%02x\n", data[0], data[1], data[2]);
+    }
+    return 0;    
 }
 
 void OJack::Play(bool mmc) {
@@ -499,7 +575,6 @@ int OJack::GetFrame() {
 void OJack::SetFrame(int frame) {
     m_midi_mtc.SetFrame(frame);
 }
-//                m_backend->ControllerShowMarker();
 
 void OJack::QuarterFrame(uint8_t q) {
     int s = m_midi_mtc.QuarterFrame(q);
@@ -542,13 +617,18 @@ void OJack::ControllerShowDrop(bool val) {
     ctl_out.push(&s_drop);
 }
 
+void OJack::ControllerShowBpmTime(bool val) {
+    s_bpmtime.buf[2] = val ? 0x40 : 0x00;
+    ctl_out.push(&s_bpmtime);
+}
+
 void OJack::ControllerShowTeach(bool val) {
     s_teach.buf[2] = val ? 0x41 : 0x00;
     ctl_out.push(&s_teach);
 }
 
 void OJack::ControllerShowMarker(bool val) {
-    s_marker.buf[2] = val ? 0x41 : 0x00;
+    s_marker.buf[2] = val ? 0x40 : 0x00;
     ctl_out.push(&s_marker);
 }
 
@@ -571,6 +651,21 @@ void OJack::ControllerShowSelect(bool val) {
 void OJack::ControllerShowActive(bool val) {
     s_f6.buf[2] = val ? 0x40 : 0;
     ctl_out.push(&s_f6);
+}
+
+
+
+void OJack::ControllerShowMaster(bool val) {
+    ctl_command *c = &s_master;
+    c->buf[2] = val ? 0x7f : 0x00;
+    ctl_out.push(c);
+}
+
+void OJack::ControllerShowMute(int val) {
+    ctl_command *c = &s_mute;
+    
+    c->buf[2] = val == 0 ? 0x00 : (val == 2 ? 0x40 : 0x41);
+    ctl_out.push(c);
 }
 
 void OJack::ControllerShowRec(bool val) {
@@ -650,8 +745,8 @@ void OJack::ControllerShowWheelMode(bool val) {
     ctl_out.push(&s_wheel_mode);
 }
 
-void OJack::ControllerShowStepMode(bool val) {
-    s_f2.buf[2] = val ? 0x41 : 0x00;
+void OJack::ControllerShowStepMode(int val) {
+    s_f2.buf[2] = (val == 0) ? 0 : (val == 1 ? 0x41 : 0x40);
     ctl_out.push(&s_f2);
 }
 
@@ -681,3 +776,10 @@ void OJack::SetLoopState(bool state) {
     m_loop_state = state;
 }
 
+void OJack::SetTimeMode(bool val) {
+    m_time_mode = val;
+}
+
+bool OJack::GetTimeMode() {
+    return m_time_mode;
+}

@@ -35,11 +35,13 @@ enum JACK_EVENT {
     MMC_PLAY,
     MMC_STOP,
     MMC_RESET, 
+    CTL_BPMTIME,
     CTL_PLAY,
     CTL_STOP,
     CTL_TEACH_PRESS,
     CTL_TEACH_RELEASE,
     CTL_TEACH_MODE, 
+    CTL_TOUCH,
     CTL_TOUCH_RELEASE,
     CTL_LOOP_START,
     CTL_LOOP_END, 
@@ -56,8 +58,10 @@ enum JACK_EVENT {
     CTL_WHEEL_LEFT,
     CTL_WHEEL_RIGHT,
     CTL_WHEEL_MODE,
+    CTL_TOGGLE_MASTER,
     CTL_UNSELECT,
     CTL_TOGGLE_SOLO, 
+    CTL_TOGGLE_MUTE,
     CTL_TOGGLE_REC,
     CTL_MARKER_PRESS,
     CTL_MARKER_RELEASE,
@@ -67,6 +71,7 @@ enum JACK_EVENT {
     CTL_CENTER_THIN,
     CTL_FADER_PREV,
     CTL_FADER_NEXT,
+    CTL_CLICK,
 };
 
 enum DAW_PATH {
@@ -141,6 +146,7 @@ typedef struct {
     uint8_t len;
     uint8_t buf[64];
 } ctl_command;
+
 
 
 #endif /* OTYPES_H */

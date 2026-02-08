@@ -91,7 +91,7 @@ int ODAW::Connect(const char *host, const char *port, const char *replyport, IOD
     
     ShortMessage("/refresh");
     ShortMessage("/strip/list");
-    ShortMessage("/transport_sample");    
+    // ShortMessage("/transport_sample");    
     
     return 0;
 }
@@ -178,6 +178,7 @@ void ODAW::ProcessCmd(const char *entry, lo_message msg) {
             lo_arg **argv = lo_message_get_argv(msg);
             m_sample = atoi(&argv[0]->s);
             if (m_wait_for_samples) {
+                std::cout << "samples" << std::endl;
                 c = DAW_PATH::samples;
                 m_wait_for_samples = false;
             }
@@ -229,24 +230,24 @@ void ODAW::OnTimer(void*) {
 }
 
 bool ODAW::CheckArdourRecent() {
-    FILE* file_recent;
-    char path[256];
-    char name[256];
+    // FILE* file_recent;
+    // char path[256];
+    // char name[256];
 
-    file_recent = fopen("/home/onkel/.config/ardour6/recent", "r");
-    if (file_recent != NULL) {
-        fscanf(file_recent, "%s", name);
-        fscanf(file_recent, "%s", path);
-        fclose(file_recent);
-        strncat(path, "/autoX32", 32);
-        if (strncmp(path, m_location.data(), strlen(path))) {
-            std::string fname = basename(path);
-            m_location = path;
-            m_projectFile = m_location;
-            m_projectFile.append("/").append(fname).append(".xml");                
-            return true;
-        }
-    }
+    // file_recent = fopen("/home/onkel/.config/ardour6/recent", "r");
+    // if (file_recent != NULL) {
+    //     fscanf(file_recent, "%s", name);
+    //     fscanf(file_recent, "%s", path);
+    //     fclose(file_recent);
+    //     strncat(path, "/autoX32", 32);
+    //     if (strncmp(path, m_location.data(), strlen(path))) {
+    //         std::string fname = basename(path);
+    //         m_location = path;
+    //         m_projectFile = m_location;
+    //         m_projectFile.append("/").append(fname).append(".xml");                
+    //         return true;
+    //     }
+    // }
     return false;
 }
 

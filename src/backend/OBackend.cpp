@@ -21,6 +21,8 @@
 using namespace std;
 static auto time_f6 = std::chrono::steady_clock::now();
 
+
+#if false
 int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
     if (len == 3) {
 #ifdef LOG_CTRL_EVENTS        
@@ -28,18 +30,31 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
         cout << "process_ctl_event: c:" << hex << (int)data[0] << " b:" << hex << (int)data[1] << " v:" << hex << (int)data[2] << endl;
         cout.flags( f );  // restore flags state
 #endif
+        auto b = backend->m_buttons.find(data[1]);
+        if (b != backend->m_buttons.end()) {
+
+            b->second->Process(data, backend);
+
+            return 1;
+        }
+        printf("uncaught 0x%02x 0x%02x 0x%02x\n", data[0], data[1], data[2]);
+        return 0;
         if (data[0] == 0xb0) {
             switch (data[1]) {
-                case CTL_BUTTON_PLAY: // PLAY
-                    if (data[2] == 0x7f) {
-                        backend->Notify(CTL_PLAY);
-                    }
+                case CTL_BUTTON_BPMTIME:
+                    if (data[2])
+                        backend->Notify(CTL_BPMTIME);
                     break;
+                // case CTL_BUTTON_PLAY: // PLAY
+                //     if (data[2] == 0x7f) {
+                //         backend->Notify(CTL_PLAY);
+                //     }
+                //     break;
                 case CTL_BUTTON_STOP: // STOP
-                    if (data[2] == 0x7f) {
-                        backend->Notify(CTL_STOP);
-                    }
-                    break;
+                    // if (data[2] == 0x7f) {
+                    //     backend->Notify(CTL_STOP);
+                    // }
+                    // break;
 
                 case CTL_BUTTON_TEACH: // Toggle teach
                     if (data[2] == 0x7f)
@@ -71,22 +86,26 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                         backend->Notify(CTL_FADER);
                     }
                     break;
-                case CTL_BUTTON_F6:
-                    if (data[2]) {
-                        time_f6 = std::chrono::steady_clock::now();
-                    }
-                    if (!data[2]) {
-                        if (time_f6 + std::chrono::milliseconds(1000) < std::chrono::steady_clock::now())
-                            backend->Notify(CTL_SHUTDOWN);
-                        else
-                            backend->Notify(CTL_SAVE);
-                    }
-                    break;
+                // case CTL_BUTTON_F6:
+                    // if (data[2]) {
+                    //     time_f6 = std::chrono::steady_clock::now();
+                    // }
+                    // if (!data[2]) {
+                    //     if (time_f6 + std::chrono::milliseconds(1000) < std::chrono::steady_clock::now())
+                    //         backend->Notify(CTL_SHUTDOWN);
+                    //     else
+                    //         backend->Notify(CTL_SAVE);
+                    // }
+                    // break;
                 case CTL_BUTTON_MARKER: //Marker
                     if (data[2])
                         backend->Notify(CTL_MARKER_PRESS);
                     else
                         backend->Notify(CTL_MARKER_RELEASE);
+                    break;
+                case CTL_BUTTON_CLICK:
+                    if (data[2])
+                        backend->Notify(CTL_CLICK);
                     break;
                 case CTL_BUTTON_FADER_PREV:
                     if (data[2])
@@ -124,9 +143,19 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                         backend->Notify(CTL_LOOP);
                     }
                     break;
+                case CTL_BUTTON_MASTER:
+                    if (data[2]) {
+                        backend->Notify(CTL_TOGGLE_MASTER);
+                    }
+                    break;
                 case CTL_BUTTON_SELECT:
                     if (data[2]) {
                         backend->Notify(CTL_UNSELECT);
+                    }
+                    break;
+                case CTL_BUTTON_MUTE:
+                    if (data[2] == 0x7f) {
+                        backend->Notify(CTL_TOGGLE_MUTE);
                     }
                     break;
                 case CTL_BUTTON_REC:
@@ -181,12 +210,12 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
                 case 0x5f:
                     backend->Notify(CTL_TEACH_RELEASE);
                     break;
-                case 0x6e:
-                    {
-                        backend->m_fader_touched = false;
-                        backend->Notify(CTL_TOUCH_RELEASE);                        
-                    }                    
-                break;
+                // case 0x6e:
+                //     {
+                //         backend->m_fader_touched = false;
+                //         backend->Notify(CTL_TOUCH_RELEASE);                        
+                //     }                    
+                // break;
                 default:
                     printf("uncaught 0x80 %02x\n", data[1]);
                     break;
@@ -194,11 +223,11 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
         }
         if (data[0] == 0x90) {
             switch(data[1]) {
-                case 0x6e:
-                    if (data[2]) {
-                        backend->m_fader_touched = true;
-                    }
-                    break;
+                // case 0x6e:
+                //     if (data[2]) {
+                //         backend->m_fader_touched = true;
+                //     }
+                //     break;
                 default:
                     printf("uncaught 0x90 %02x\n", data[1]);
                     break;                    
@@ -207,37 +236,5 @@ int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend) {
     }
     return 0;
 }
+#endif
 
-int process_mmc_event(uint8_t* data, size_t len, IOBackend* backend) {
-
-    if (len > 4) {
-        switch (data[4]) {
-            case 1:
-                backend->Notify(MMC_STOP);
-                break;
-            case 2:
-                backend->Notify(MMC_PLAY);
-                break;
-            case 3:
-                backend->Notify(MMC_PLAY);
-
-                break;
-            case 0x44:
-                break;
-        }
-        return 1;
-    }
-    return 0;
-}
-
-int process_mtc_event(uint8_t* data, IOBackend* backend) {
-
-    if (data[0] == 0xf1) {
-        backend->QuarterFrame(data[1]);
-        backend->Notify(MTC_QUARTER_FRAME);
-    } else if (data[0] == 0xf0) {
-        backend->GetMidiMtc()->FullFrame(data);
-        backend->Notify(MTC_COMPLETE);
-    }
-    return 1;
-}

@@ -61,8 +61,19 @@ OEngine::~OEngine() {
 
 int OEngine::InitDaw(IODawHandler* dawHandler) {
     std::cout << "Initialize DAW..." << std::endl;
-    if (m_daw->Connect(m_config.get_string(SETTINGS_DAW_HOST), m_config.get_string(SETTINGS_DAW_PORT), m_config.get_string(SETTINGS_DAW__REPLAY_PORT), dawHandler)) {
-        std::cerr << "autoX32_service ERROR: unable to connect to mixer at address " << m_config.get_string(SETTINGS_MIXER_HOST) << std::endl;
+    
+    std::string ardourOscHost = m_config.get_string(SETTINGS_DAW_HOST);
+    std::string ardourOscPort = m_config.get_string(SETTINGS_DAW_PORT);
+    std::string ardourResponsePort = m_config.get_string(SETTINGS_DAW__REPLAY_PORT);
+    
+    if (m_daw->Connect(
+            ardourOscHost.c_str(), 
+            ardourOscPort.c_str(), 
+            ardourResponsePort.c_str(), 
+            dawHandler)) {
+        std::cerr << 
+                "autoX32_service ERROR: unable to connect to mixer at address " << 
+                m_config.get_string(SETTINGS_MIXER_HOST) << std::endl;
         delete m_daw;
         return 1;
     }    
@@ -110,6 +121,8 @@ void OEngine::StartEngine(IOTimerEvent* handler) {
 
     m_mixer->Start();
 
+    
+
     m_jackTimer.setInterval(3000);
     m_jackTimer.SetUserData(&m_jackTimer);
     m_jackTimer.setFunc(handler);
@@ -152,12 +165,7 @@ void OEngine::OnDawEvent() {
                 std::cout << "OService: Load session " << m_daw->GetProjectFile() << std::endl;
                 
                 OnProjectClose();
-                if (!m_project->Load(m_daw->GetLocation())) {
-//                    if (m_config.get_boolean(SETTINGS_LOAD_CACHE))
-//                        m_mixer->WriteAll();
-//                    else
-//                        m_mixer->ReadAll();
-//                    m_mixer->WriteAll();
+                if (!m_project->Load(m_project->GetLocation())) {
                     std::map<std::string, IOTrackStore*> tracks = m_project->GetTracks();
                     for (std::map<std::string, IOTrackStore*>::iterator it = tracks.begin(); it != tracks.end(); ++it) {
                         IOTrackStore* ts = it->second;
@@ -169,8 +177,9 @@ void OEngine::OnDawEvent() {
                 }
                 else {
                     std::cout << "OService: no session " << m_daw->GetProjectFile() <<  ", -> created." << std::endl;
+                    //m_daw->SetLocation("/home/onkel");
                     m_mixer->ReadAll();
-                    m_project->Save(m_daw->GetLocation());
+                    m_project->Save();
                 }
                 m_mixer->PauseCallbackHandler(false);
                 OnProjectLoad();
@@ -261,7 +270,7 @@ void OEngine::OnJackEvent() {
                 m_active = false;
                 break;
             case CTL_SAVE:
-                m_project->Save(m_daw->GetLocation());
+                m_project->Save();
                 break;
             case MTC_QUARTER_FRAME:
             case MTC_COMPLETE:
@@ -269,6 +278,9 @@ void OEngine::OnJackEvent() {
                 break;
             case MMC_PLAY:
                 EnginePlay(false);
+                break;
+            case CTL_BPMTIME:
+                EngineBpmTime();
                 break;
             case CTL_PLAY:
                 if (m_playing) {
@@ -297,7 +309,11 @@ void OEngine::OnJackEvent() {
             case CTL_FADER:
                 EngineFader();
                 break;
+            case CTL_TOUCH:
+                m_backend->m_fader_touched = true;
+                break;
             case CTL_TOUCH_RELEASE:
+                m_backend->m_fader_touched = false;
                 if (pSelectedTrack != nullptr && pSelectedTrack->IsRecording()) {
 //                    pSelectedTrack->SetRecording(false);
 //                    m_backend->ControllerShowRec(false);
@@ -328,6 +344,12 @@ void OEngine::OnJackEvent() {
             case CTL_KNOB:
                 EngineDropTrack();
                 break;
+            case CTL_TOGGLE_MASTER:
+                EngineToggleMaster();
+                break;
+            case CTL_TOGGLE_MUTE:
+                EngineToggleTrackMute();
+                break;
             case CTL_TOGGLE_REC:
                 EngineToggleTrackRecord();
                 break;
@@ -356,6 +378,9 @@ void OEngine::OnJackEvent() {
                 break;
             case CTL_MARKER_RELEASE:
                 EngineMarker(0);
+                break;
+            case CTL_CLICK:
+                EngineClick();
                 break;
             case CTL_LOOP_START:
                 std::cout << "SetRange start " << m_project->GetTimeRange()->m_loopstart << std::endl;
@@ -398,6 +423,7 @@ void OEngine::SelectTrack(std::string path, bool selected) {
             m_backend->ControllerShowLevel(sts->GetPlayhead()->val.f);
             m_backend->ControllerShowLCDName(sts->GetName(), sts->GetColor_index());
             m_backend->ControllerShowSelect(true);
+            m_backend->ControllerShowMute(sts->IsMuted());
             m_backend->ControllerShowRec(sts->IsRecording());
             if (path.starts_with("/ch")) {
                 char idx[4] = {0, };
@@ -410,6 +436,7 @@ void OEngine::SelectTrack(std::string path, bool selected) {
         
         m_backend->ControllerShowLCDName("", 0);
         m_backend->ControllerShowSelect(false);
+        m_backend->ControllerShowMute(m_mute ? 2 : 0);
         m_backend->ControllerShowRec(false);
         m_backend->ControllerShowLevel(0.0);
     }
@@ -424,6 +451,7 @@ void OEngine::UnselectTrack() {
     m_project->UnselectTrack();
     m_backend->ControllerShowLCDName("", 0);
     m_backend->ControllerShowSelect(false);
+    m_backend->ControllerShowMute(m_mute ? 2 : 0);
     m_backend->ControllerShowRec(false);
     m_backend->ControllerShowLevel(0.0);
     if (m_backend->m_drop_mode) {
@@ -432,18 +460,66 @@ void OEngine::UnselectTrack() {
     }
 }
 
+void OEngine::EngineBpmTime() {
+    m_backend->SetTimeMode(!m_backend->GetTimeMode());
+    m_backend->ControllerShowBpmTime(m_backend->GetTimeMode());
+}
+
 void OEngine::EngineLocate(bool partial) {
     bool sc = false;
     if (partial) {
-        sc = m_project->UpdatePos(m_backend->GetFrame(), false);
+        sc = UpdatePos(m_backend->GetFrame(), false);
     } else {
-        sc = m_project->UpdatePos(m_backend->GetFrame(), true);
+        sc = UpdatePos(m_backend->GetFrame(), true);
         m_backend->ControlerShowMtcComplete(0);
     }
     if (sc) {
         m_backend->ControllerShowLevel(m_project->GetTrackSelected()->GetPlayhead()->val.f);
     }    
     OnLocate(partial);
+}
+
+bool OEngine::UpdatePos(int current_time, bool seek) {
+    bool ret = false;
+
+#ifdef PERF_OProjectUpdatePos
+    auto start = std::chrono::steady_clock::now();
+#endif
+    std::map<std::string, IOTrackStore*> tracks = m_project->GetTracks();
+    for (std::map<std::string, IOTrackStore*>::iterator it = tracks.begin(); it != tracks.end(); ++it) {
+        IOTrackStore* ts = it->second;
+        ts->ForceUpdate(m_forceUpdate);
+        track_entry* e = ts->UpdatePos(current_time, seek);
+        if (e) {
+            ret |= PlayTrackEntry(ts, e) && ts == m_project->GetTrackSelected();
+        }
+    }   
+    
+#ifdef PERF_OProjectUpdatePos
+    auto end = std::chrono::steady_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
+    std::cout << "OProject::UpdatePos::Time " << seek << " difference = " << duration << "[µs]" << std::endl;    
+#endif
+   
+    return ret;
+}
+
+bool OEngine::PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry) {
+    if (m_mute || entry == nullptr || trackstore == nullptr || trackstore->IsMuted())
+        return false;
+    IOscMessage* cmd = trackstore->GetMessage();
+    switch (cmd->GetTypes()[0]) {
+        case 'f':
+            m_mixer->SendFloat(cmd->GetPath(), entry->val.f);
+            break;
+        case 'i':
+            m_mixer->SendInt(cmd->GetPath(), entry->val.i);
+            break;
+        case 's':
+            m_mixer->SendString(cmd->GetPath(), &entry->val.s);
+            break;            
+    }
+    return true;    
 }
 
 void OEngine::EnginePlay(bool mmc) {
@@ -537,6 +613,30 @@ void OEngine::EngineSelectPrevTrack() {
     SelectTrack(m_project->GetPrevTrackPath(), true);
 }
 
+
+
+void OEngine::EngineToggleMaster() {
+    m_master =  !m_master;
+    m_backend->ControllerShowMaster(m_master);
+}
+
+void OEngine::EngineToggleMute() {
+    m_forceUpdate = m_mute;
+    m_mute = !m_mute;
+    m_backend->ControllerShowMute(m_mute ? 2 : 0);
+}
+
+void OEngine::EngineToggleTrackMute() {
+    if (m_project->GetTrackSelected() == nullptr) {
+        EngineToggleMute();
+        return;
+    }
+
+    bool isMuted = m_project->GetTrackSelected()->IsMuted();
+    m_project->GetTrackSelected()->SetMuted(!isMuted);
+    m_backend->ControllerShowMute(!isMuted);
+}
+
 void OEngine::EngineToggleTrackRecord() {
     if (m_project->GetTrackSelected() == nullptr)
         return;
@@ -599,7 +699,11 @@ void OEngine::EngineWheelLeft() {
         EngineZoomLeft();
     }
     else {
-        m_backend->Locate(m_backend->GetFrame() - (m_project->GetStepMode() ? 4 : 120));
+        int new_pos = m_backend->GetFrame();
+        int sm = m_project->GetStepMode();
+        new_pos -= sm == 0 ? (120 * 15) : (sm == 1 ? 120 : 4);
+        if (new_pos < 0) new_pos = 0;
+        m_backend->Locate(new_pos);
     }
 }
 
@@ -611,7 +715,10 @@ void OEngine::EngineWheelRight() {
         EngineZoomRight();
     }    
     else {
-        m_backend->Locate(m_backend->GetFrame() + (m_project->GetStepMode() ? 4 : 120));
+        int new_pos = m_backend->GetFrame();
+        int sm = m_project->GetStepMode();
+        new_pos += sm == 0 ? (120 * 15) : (sm == 1 ? 120 : 4);
+        m_backend->Locate(new_pos);
     }
 }
 
@@ -633,6 +740,13 @@ void OEngine::EngineCycle() {
     }
     else {
         m_daw->ShortMessage("/loop_toggle");
+    }
+}
+
+void OEngine::EngineClick() {
+    IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
+    if (pSelectedTrack) {
+        pSelectedTrack->AddEntry();
     }
 }
 
@@ -674,7 +788,11 @@ void OEngine::EngineFaderNext() {
     IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
     if (pSelectedTrack) {
         if (pSelectedTrack->GetPlayhead()->next) {
-            m_backend->SetFrame(pSelectedTrack->GetPlayhead()->next->time + 1);
+            int actval = pSelectedTrack->GetPlayhead()->time;
+            std::cout << "Act val " << actval << std::endl;
+            int newval = pSelectedTrack->GetPlayhead()->next->time;
+            m_backend->SetFrame(newval + 1);
+            std::cout << "New val " << newval << std::endl;
             EngineLocate(false);
         }
     }    

@@ -30,6 +30,13 @@ public:
     int InitMixer(IOMessageHandler*);
     int InitBackend(IOJackHandler*);
 
+    int LoadProject(std::string location) {
+        m_newLocation = location;
+        return 0;
+    }
+
+    std::string m_newLocation;
+
     void OnTimer(void*);
     
     void OnDawEvent();
@@ -87,7 +94,11 @@ protected:
     void SelectTrack(std::string, bool);
     void UnselectTrack(); 
     
+    void EngineBpmTime();
     
+    bool UpdatePos(int current_time, bool seek);
+    bool PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry);
+
     void EngineLocate(bool complete);
     void EnginePlay(bool mmc);
     void EngineStop(bool mmc);
@@ -96,6 +107,9 @@ protected:
     void EngineEnd();
     void EngineTeach(bool);
     void EngineTeachMode();
+    void EngineToggleMute();
+    void EngineToggleMaster();
+    void EngineToggleTrackMute();
     void EngineToggleTrackRecord();
     
     void EngineMarker(bool);
@@ -111,6 +125,8 @@ protected:
     
     void EngineDropMode();
     bool EngineDropTrack();
+    
+    void EngineClick();
     
     void EngineStepMode();
     void EngineWheelLeft();
@@ -131,6 +147,9 @@ protected:
     bool m_cycle = false;
     bool m_marker = false;
     bool m_record = false;
+    bool m_master = false;
+    bool m_mute = false;
+    bool m_forceUpdate = false;
 
     std::string m_session;
 

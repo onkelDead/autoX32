@@ -71,17 +71,10 @@ public:
 
     void ProcessCmd(const char*, lo_message);
     
-    std::string GetLocation() const {
-        return m_location;
-    }
-
     std::string GetProjectFile() const {
         return m_projectFile;
     }
 
-    void SetLocation(std::string location) {
-        m_location = location;
-    }
 
     void SetProjectFile(std::string projectFile) {
         m_projectFile = projectFile;
@@ -95,7 +88,6 @@ private:
     int m_maxframes = 0;
 
     std::string m_session_name;
-    std::string m_location;
     std::string m_projectFile;
     
     bool m_wait_for_samples = false;

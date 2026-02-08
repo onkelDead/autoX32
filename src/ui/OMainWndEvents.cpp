@@ -64,6 +64,21 @@ void OMainWnd::on_menu_file_connection() {
     }
 }
 
+void OMainWnd::on_menu_file_open() {
+    Gtk::FileChooserDialog m_FileChooserDialog(*this, "Select project folder", Gtk::FileChooserAction::FILE_CHOOSER_ACTION_SELECT_FOLDER);
+    m_FileChooserDialog.set_transient_for(*this);
+
+    m_FileChooserDialog.add_button("_Cancel", Gtk::RESPONSE_CANCEL);
+    m_FileChooserDialog.add_button("_Select", Gtk::RESPONSE_OK);
+
+    if (m_FileChooserDialog.run() == Gtk::RESPONSE_OK) {
+        m_project->Load(m_FileChooserDialog.get_filename());
+        OnProjectLoad();
+    }
+    return;
+}
+
+
 void OMainWnd::on_menu_file_exit() {
 
     if (!Shutdown())

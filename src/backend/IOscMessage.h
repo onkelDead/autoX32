@@ -30,6 +30,7 @@ public:
     virtual void SetTrackstore(IOTrackStore* Trackstore) = 0;
     virtual inline IOTrackStore* GetTrackstore() const = 0;
     virtual void Print() = 0;
+    virtual std::string GetPathElement(uint8_t index) = 0;
 };
 
 

@@ -27,13 +27,11 @@ int main(int argc, char *argv[]) {
 
     setlocale( LC_ALL, "" ); 
 
-    if (argc < 2)
-        return main_ui(argc, argv);
-    
-    if (strcmp(argv[1], "service") == 0)
+    if (argc > 1 && strcmp(argv[1], "service") == 0)
         return main_service(argc, argv);
-    
-    return main_thin(argc, argv);
-    
 
+    else if (argc > 1 && strcmp(argv[1], "thin") == 0)
+        return main_thin(argc, argv);
+    
+    return main_ui(argc, argv);
 }

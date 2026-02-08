@@ -14,11 +14,13 @@
 #ifndef IOBACKEND_H
 #define IOBACKEND_H
 
+#include <map>
 #include <queue>
 #include <stdlib.h>
 #include "IOJackHandler.h"
 #include "OMidiMtc.h"
 #include "OQueue.h"
+#include "IOButton.h"
 
 #define ONKEL_C_IN_PORT "Onkel Controller in"
 #define ONKEL_C_IN_PORT_NAME "autoX32:Onkel Controller in"
@@ -36,7 +38,10 @@
 
 // Used X-Touch buttons
 #define CTL_BUTTON_KNOB         0x00
+#define CTL_BUTTON_BPMTIME      0x01
+#define CTL_BUTTON_MASTER       0x02
 #define CTL_BUTTON_SELECT       0x03
+#define CTL_BUTTON_MUTE         0x04
 #define CTL_BUTTON_REC          0x06
 #define CTL_BUTTON_F1           0x07
 #define CTL_BUTTON_F2           0x08
@@ -47,6 +52,7 @@
 #define CTL_BUTTON_MARKER       0x0d
 #define CTL_BUTTON_CYCLE        0x0f
 #define CTL_BUTTON_DROP         0x10
+#define CTL_BUTTON_CLICK        0x12
 #define CTL_BUTTON_START        0x14
 #define CTL_BUTTON_END          0x15
 #define CTL_BUTTON_STOP         0x16
@@ -56,11 +62,12 @@
 #define CTL_BUTTON_FADER_NEXT   0x1a
 #define CTL_BUTTON_SCRUB        0x1d
 #define CTL_CURSOR_UP           0x1e
-#define CTL_BUTTON_CENTER      0x20
+#define CTL_BUTTON_CENTER       0x20
 #define CTL_CURSOR_DOWN         0x22
 #define CTL_FADER_TOUCH         0x46
 #define CTL_WHEEL_LEFT_RIGHT    0x58
 #define CTL_GAIN                0x50
+#define CTL_FADER_TOUCHED       0x6e
 
 class IOBackend {
 public:
@@ -74,6 +81,11 @@ public:
     virtual std::string GetTimeCode() = 0;
     virtual int GetFrame() = 0;
 
+
+    virtual int ProcessMMCEvent(uint8_t* data, size_t len) = 0;
+    virtual int ProcessMTCEvent(uint8_t* data) = 0;
+    virtual int ProcessControllerEvent(uint8_t* data, size_t len) = 0;
+
     virtual void Notify(JACK_EVENT event) = 0;
 
     virtual void ControllerReset() = 0;
@@ -83,11 +95,15 @@ public:
     virtual void ControllerShowTeach(bool val) = 0;
     virtual void ControllerShowTeachMode(bool) = 0;
     virtual void ControllerShowSelect(bool) = 0;
+    virtual void ControllerShowMaster(bool) = 0;
+    virtual void ControllerShowMute(int) = 0;
     virtual void ControllerShowRec(bool) = 0;
-    virtual void ControllerShowStepMode(bool val) = 0;
+    virtual void ControllerShowStepMode(int val) = 0;
     
     virtual void ControllerShowLCDName(std::string name, int color) = 0;
     virtual void ControllerShowLevel(float) = 0;
+    
+    virtual void ControllerShowBpmTime(bool) = 0;
     
     virtual void ControllerClearMtc() = 0;
     virtual void ControlerShowMtcComplete(uint8_t) = 0;
@@ -116,6 +132,9 @@ public:
     virtual bool GetLoopState() = 0;
     virtual void SetLoopState(bool) = 0;
     
+    virtual void SetTimeMode(bool val) = 0;
+    virtual bool GetTimeMode() = 0;
+    
     OQueue<ctl_command*> ctl_out;
 
     OQueue<uint8_t> mmc_out;    
@@ -126,15 +145,16 @@ public:
     int m_shuffle_speed = 0;
     bool m_drop_mode = false;
 
+    bool m_time_mode = false;
+    
     virtual bool GetScrub() = 0;
     
+    std::map<int, IOButton*> m_buttons;
+
 protected: 
 
 };
 
-int process_ctl_event(uint8_t* data, size_t len, IOBackend* backend);
-int process_mmc_event(uint8_t* data, size_t len, IOBackend* backend);
-int process_mtc_event(uint8_t* data, IOBackend* backend);
 
 #endif /* IOBACKEND_H */
 

@@ -36,10 +36,10 @@ public:
     virtual ~OProject();
 
     void Save(std::string location);
+    void Save();
     int Load(std::string location);
     void Close();
     
-    bool UpdatePos(int current, bool seek);
     bool PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry);
     void StopRecord();
     
@@ -85,15 +85,27 @@ public:
     void SetTeachActive(bool val) { m_teach_active = val; }
     void ToggleTeachActive() { m_teach_active = !m_teach_active; }
     
-    bool GetStepMode() { return m_step_mode; }
-    void SetStepMode(bool val) { m_step_mode = val; }
-    void ToggleStepMode() { m_step_mode = !m_step_mode; }
+    int GetStepMode() { return m_step_mode; }
+    void SetStepMode(int val) { m_step_mode = val; }
+    void ToggleStepMode() { m_step_mode = (m_step_mode + 1) % 3; }
     
     bool GetWheelMode() { return m_wheel_mode; }
     void SetWheelMode(bool val) { m_wheel_mode = val; }
     void ToggleWheelMode() { m_wheel_mode = !m_wheel_mode; }    
     
+    
+    std::string GetLocation() const {
+        return m_location;
+    }
+
+    void SetLocation(std::string location) {
+        m_location = location;
+    }
+
+
 private:
+
+    std::string m_location;
 
     bool m_dirty = false;
     bool m_playing = false;
@@ -101,11 +113,13 @@ private:
     daw_range m_daw_range = { 0, -1, false};
     daw_time m_daw_time = {0, 1, 1., 0, -1};
     
+    std::vector<int> m_markers;
+    
     bool m_lock_playhead = false;
 
     bool m_lock_teach = false;    
     bool m_teach_active = false;
-    bool m_step_mode = false;
+    int m_step_mode = false;
     bool m_wheel_mode = false;
     
     IOMixer* m_mixer = nullptr;

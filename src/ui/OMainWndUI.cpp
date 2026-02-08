@@ -60,6 +60,9 @@ void OMainWnd::create_menu() {
     m_connection = Glib::RefPtr<Gtk::MenuItem>::cast_dynamic(ui->get_object("connect_m"));
     m_connection->signal_activate().connect(sigc::mem_fun(this, &OMainWnd::on_menu_file_connection));
 
+    m_project_open = Glib::RefPtr<Gtk::MenuItem>::cast_dynamic(ui->get_object("project_open_m"));
+    m_project_open->signal_activate().connect(sigc::mem_fun(this, &OMainWnd::on_menu_file_open));
+    
     m_prefs = Glib::RefPtr<Gtk::MenuItem>::cast_dynamic(ui->get_object("menu_prefs"));
     m_prefs->signal_activate().connect(sigc::mem_fun(this, &OMainWnd::on_menu_prefs));
     
@@ -108,7 +111,7 @@ void OMainWnd::create_view() {
     m_playhead->set_hexpand(false);
     m_playhead->set_size_request(1, -1);
     m_playhead->set_margin_start(160);
-    m_playhead->SetBorder(160);
+    m_playhead->SetBorder(165);
     
     m_overlay->add_overlay(*m_bbox);
     m_overlay->add_overlay(*m_playhead);

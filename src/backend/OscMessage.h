@@ -91,6 +91,12 @@ public:
         return m_Trackstore;
     }
 
+
+    inline std::string GetPathElement(uint8_t index) {
+        if (m_PathElements.capacity() >= 4)
+            return m_PathElements.at(index);
+        return "";
+    }
     
 private:
     std::string m_path;

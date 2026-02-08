@@ -23,18 +23,23 @@
 #include "IOBackend.h"
 #include "IOJackHandler.h"
 #include "OConfig.h"
+#include "OButton.h"
+
+#include <map>
 
 class OJack : public IOBackend {
 public:
-    OJack(OConfig* config) {
-        m_config = config;
-    };
+    OJack(OConfig* config);
     virtual ~OJack() {};
 
     int Connect(IOJackHandler* wnd);
     void Disconnect();
     void ReconnectPorts();
 
+    int ProcessMMCEvent(uint8_t* data, size_t len);
+    int ProcessMTCEvent(uint8_t* data);
+    int ProcessControllerEvent(uint8_t* data, size_t size);
+    
     void Play(bool);
     void Stop(bool);
     void Locate(int);
@@ -44,13 +49,15 @@ public:
     
     void ControllerShowPlayState(E_TRANSPORT_STATE val);
     void ControllerShowDrop(bool val);
+    void ControllerShowMaster(bool);
+    void ControllerShowMute(int);
     void ControllerShowRec(bool);
     void ControllerShowTeach(bool val);
     void ControllerShowSelect(bool val);        
     void ControllerShowTeachMode(bool);
     void ControllerShowLCDName(std::string, int color);
     void ControllerShowLevel(float);
-    void ControllerShowStepMode(bool val);
+    void ControllerShowStepMode(int val);
     
     void ControllerClearMtc();
     void ControlerShowMtcComplete(uint8_t);
@@ -64,7 +71,8 @@ public:
     void ControllerCustom(uint8_t c, uint8_t a, uint8_t b);
     void ControllerShowActive(bool);
     
-
+    void ControllerShowBpmTime(bool val);
+    
     OMidiMtc* GetMidiMtc() { return &m_midi_mtc; }
     
     int GetFrame();
@@ -78,6 +86,9 @@ public:
     void LoopEnd();
     bool GetLoopState();
     void SetLoopState(bool);
+    
+    void SetTimeMode(bool val);
+    bool GetTimeMode();
     
     bool GetScrub() { return m_scrub; }
 
@@ -96,7 +107,8 @@ public:
     bool m_reconnect_ctl_in = false;
 
     OConfig *m_config;
-    
+
+
 private:
     bool m_loop_state = false;
 

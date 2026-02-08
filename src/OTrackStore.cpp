@@ -65,6 +65,10 @@ int OTrackStore::ProcessMsg(IOscMessage* msg, int timepos) {
     }
     if (msg->GetPath() == m_config_name_path) {
         m_name = msg->GetVal(0)->GetString();
+        if (msg->GetPathElement(3) == "on")
+        {
+            m_name += " Mute";
+        }
         return 2;
     }
     if (msg->GetPath() == m_config_color_path) {
@@ -72,6 +76,12 @@ int OTrackStore::ProcessMsg(IOscMessage* msg, int timepos) {
         return 3;
     }
     return 0;
+}
+
+void OTrackStore::AddEntry() {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    track_entry *entry = NewEntry(m_playhead->time);
+    InternalAddTimePoint(entry);
 }
 
 void OTrackStore::AddEntry(int timepos) {
@@ -124,6 +134,10 @@ track_entry* OTrackStore::UpdatePos(int current, bool seek) {
             SetPlayhead(e);
             return e;
         }
+    }
+
+    if (m_forceUpdate) {
+        return e;
     }
     return nullptr;
 }

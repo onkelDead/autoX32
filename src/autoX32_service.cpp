@@ -43,14 +43,14 @@ int main_service(int argc, char** argv) {
         delete service;
         return EXIT_FAILURE;
     }
-    
-    
+
     if (service->InitBackend(service)) {
         delete service;
         return EXIT_FAILURE;
     }    
 
-
+    service->LoadProject(argv[2]);
+    
     service->StartProcessing();
     
     delete service;
