@@ -40,6 +40,8 @@ public:
     int ProcessMTCEvent(uint8_t* data);
     int ProcessControllerEvent(uint8_t* data, size_t size);
     
+    void OnPortConnect(jack_port_id_t a, jack_port_id_t b, int connect);
+
     void Play(bool);
     void Stop(bool);
     void Locate(int);

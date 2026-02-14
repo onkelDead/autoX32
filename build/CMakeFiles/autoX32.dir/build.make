@@ -153,24 +153,10 @@ CMakeFiles/autoX32.dir/OProject.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/autoX32.dir/OProject.cpp.s"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/onkel/Projects/autoX32/src/OProject.cpp -o CMakeFiles/autoX32.dir/OProject.cpp.s
 
-CMakeFiles/autoX32.dir/backend/OBackend.cpp.o: CMakeFiles/autoX32.dir/flags.make
-CMakeFiles/autoX32.dir/backend/OBackend.cpp.o: /home/onkel/Projects/autoX32/src/backend/OBackend.cpp
-CMakeFiles/autoX32.dir/backend/OBackend.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/autoX32.dir/backend/OBackend.cpp.o"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OBackend.cpp.o -MF CMakeFiles/autoX32.dir/backend/OBackend.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OBackend.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OBackend.cpp
-
-CMakeFiles/autoX32.dir/backend/OBackend.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/autoX32.dir/backend/OBackend.cpp.i"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/onkel/Projects/autoX32/src/backend/OBackend.cpp > CMakeFiles/autoX32.dir/backend/OBackend.cpp.i
-
-CMakeFiles/autoX32.dir/backend/OBackend.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/autoX32.dir/backend/OBackend.cpp.s"
-	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/onkel/Projects/autoX32/src/backend/OBackend.cpp -o CMakeFiles/autoX32.dir/backend/OBackend.cpp.s
-
 CMakeFiles/autoX32.dir/backend/OButton.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OButton.cpp.o: /home/onkel/Projects/autoX32/src/backend/OButton.cpp
 CMakeFiles/autoX32.dir/backend/OButton.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/autoX32.dir/backend/OButton.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/autoX32.dir/backend/OButton.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OButton.cpp.o -MF CMakeFiles/autoX32.dir/backend/OButton.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OButton.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OButton.cpp
 
 CMakeFiles/autoX32.dir/backend/OButton.cpp.i: cmake_force
@@ -184,7 +170,7 @@ CMakeFiles/autoX32.dir/backend/OButton.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o: /home/onkel/Projects/autoX32/src/backend/OMidiMtc.cpp
 CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o -MF CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OMidiMtc.cpp
 
 CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.i: cmake_force
@@ -198,7 +184,7 @@ CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/ODAW.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/ODAW.cpp.o: /home/onkel/Projects/autoX32/src/backend/ODAW.cpp
 CMakeFiles/autoX32.dir/backend/ODAW.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/autoX32.dir/backend/ODAW.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/autoX32.dir/backend/ODAW.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/ODAW.cpp.o -MF CMakeFiles/autoX32.dir/backend/ODAW.cpp.o.d -o CMakeFiles/autoX32.dir/backend/ODAW.cpp.o -c /home/onkel/Projects/autoX32/src/backend/ODAW.cpp
 
 CMakeFiles/autoX32.dir/backend/ODAW.cpp.i: cmake_force
@@ -212,7 +198,7 @@ CMakeFiles/autoX32.dir/backend/ODAW.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OX32.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OX32.cpp.o: /home/onkel/Projects/autoX32/src/backend/OX32.cpp
 CMakeFiles/autoX32.dir/backend/OX32.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/autoX32.dir/backend/OX32.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/autoX32.dir/backend/OX32.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OX32.cpp.o -MF CMakeFiles/autoX32.dir/backend/OX32.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OX32.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OX32.cpp
 
 CMakeFiles/autoX32.dir/backend/OX32.cpp.i: cmake_force
@@ -226,7 +212,7 @@ CMakeFiles/autoX32.dir/backend/OX32.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OJack.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OJack.cpp.o: /home/onkel/Projects/autoX32/src/backend/OJack.cpp
 CMakeFiles/autoX32.dir/backend/OJack.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/autoX32.dir/backend/OJack.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/autoX32.dir/backend/OJack.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OJack.cpp.o -MF CMakeFiles/autoX32.dir/backend/OJack.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OJack.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OJack.cpp
 
 CMakeFiles/autoX32.dir/backend/OJack.cpp.i: cmake_force
@@ -240,7 +226,7 @@ CMakeFiles/autoX32.dir/backend/OJack.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o: /home/onkel/Projects/autoX32/src/backend/OscMessage.cpp
 CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o -MF CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OscMessage.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OscMessage.cpp
 
 CMakeFiles/autoX32.dir/backend/OscMessage.cpp.i: cmake_force
@@ -254,7 +240,7 @@ CMakeFiles/autoX32.dir/backend/OscMessage.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OscCache.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OscCache.cpp.o: /home/onkel/Projects/autoX32/src/backend/OscCache.cpp
 CMakeFiles/autoX32.dir/backend/OscCache.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/autoX32.dir/backend/OscCache.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/autoX32.dir/backend/OscCache.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OscCache.cpp.o -MF CMakeFiles/autoX32.dir/backend/OscCache.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OscCache.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OscCache.cpp
 
 CMakeFiles/autoX32.dir/backend/OscCache.cpp.i: cmake_force
@@ -268,7 +254,7 @@ CMakeFiles/autoX32.dir/backend/OscCache.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/backend/OscValue.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/backend/OscValue.cpp.o: /home/onkel/Projects/autoX32/src/backend/OscValue.cpp
 CMakeFiles/autoX32.dir/backend/OscValue.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/autoX32.dir/backend/OscValue.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/autoX32.dir/backend/OscValue.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/backend/OscValue.cpp.o -MF CMakeFiles/autoX32.dir/backend/OscValue.cpp.o.d -o CMakeFiles/autoX32.dir/backend/OscValue.cpp.o -c /home/onkel/Projects/autoX32/src/backend/OscValue.cpp
 
 CMakeFiles/autoX32.dir/backend/OscValue.cpp.i: cmake_force
@@ -282,7 +268,7 @@ CMakeFiles/autoX32.dir/backend/OscValue.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o: /home/onkel/Projects/autoX32/src/ui/autoX32_UI.cpp
 CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o -MF CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o.d -o CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.o -c /home/onkel/Projects/autoX32/src/ui/autoX32_UI.cpp
 
 CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.i: cmake_force
@@ -296,7 +282,7 @@ CMakeFiles/autoX32.dir/ui/autoX32_UI.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o: /home/onkel/Projects/autoX32/src/ui/OMainWnd.cpp
 CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o -MF CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OMainWnd.cpp
 
 CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.i: cmake_force
@@ -310,7 +296,7 @@ CMakeFiles/autoX32.dir/ui/OMainWnd.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o: /home/onkel/Projects/autoX32/src/ui/OMainWndUI.cpp
 CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o -MF CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OMainWndUI.cpp
 
 CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.i: cmake_force
@@ -324,7 +310,7 @@ CMakeFiles/autoX32.dir/ui/OMainWndUI.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o: /home/onkel/Projects/autoX32/src/ui/OMainWndEvents.cpp
 CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o -MF CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OMainWndEvents.cpp
 
 CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.i: cmake_force
@@ -338,7 +324,7 @@ CMakeFiles/autoX32.dir/ui/OMainWndEvents.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o: /home/onkel/Projects/autoX32/src/ui/OMainWndProcess.cpp
 CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o -MF CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OMainWndProcess.cpp
 
 CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.i: cmake_force
@@ -352,7 +338,7 @@ CMakeFiles/autoX32.dir/ui/OMainWndProcess.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o: /home/onkel/Projects/autoX32/src/ui/OMainWndProcessBackend.cpp
 CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o -MF CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OMainWndProcessBackend.cpp
 
 CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.i: cmake_force
@@ -366,7 +352,7 @@ CMakeFiles/autoX32.dir/ui/OMainWndProcessBackend.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o: /home/onkel/Projects/autoX32/src/ui/OThinWnd.cpp
 CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o -MF CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OThinWnd.cpp
 
 CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.i: cmake_force
@@ -380,7 +366,7 @@ CMakeFiles/autoX32.dir/ui/OThinWnd.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTracksLayout.cpp
 CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTracksLayout.cpp
 
 CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.i: cmake_force
@@ -394,7 +380,7 @@ CMakeFiles/autoX32.dir/ui/OTracksLayout.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTimeView.cpp
 CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTimeView.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTimeView.cpp
 
 CMakeFiles/autoX32.dir/ui/OTimeView.cpp.i: cmake_force
@@ -408,7 +394,7 @@ CMakeFiles/autoX32.dir/ui/OTimeView.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTimeDraw.cpp
 CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTimeDraw.cpp
 
 CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.i: cmake_force
@@ -422,7 +408,7 @@ CMakeFiles/autoX32.dir/ui/OTimeDraw.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTrackDrawBase.cpp
 CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTrackDrawBase.cpp
 
 CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.i: cmake_force
@@ -436,7 +422,7 @@ CMakeFiles/autoX32.dir/ui/OTrackDrawBase.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTrackDraw.cpp
 CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTrackDraw.cpp
 
 CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.i: cmake_force
@@ -450,7 +436,7 @@ CMakeFiles/autoX32.dir/ui/OTrackDraw.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTrackDrawThin.cpp
 CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_28) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTrackDrawThin.cpp
 
 CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.i: cmake_force
@@ -464,7 +450,7 @@ CMakeFiles/autoX32.dir/ui/OTrackDrawThin.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTrackView.cpp
 CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_29) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_28) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTrackView.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTrackView.cpp
 
 CMakeFiles/autoX32.dir/ui/OTrackView.cpp.i: cmake_force
@@ -478,7 +464,7 @@ CMakeFiles/autoX32.dir/ui/OTrackView.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o: /home/onkel/Projects/autoX32/src/ui/OPlayHead.cpp
 CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_30) "Building CXX object CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_29) "Building CXX object CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o -MF CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OPlayHead.cpp
 
 CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.i: cmake_force
@@ -492,7 +478,7 @@ CMakeFiles/autoX32.dir/ui/OPlayHead.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OOverView.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OOverView.cpp.o: /home/onkel/Projects/autoX32/src/ui/OOverView.cpp
 CMakeFiles/autoX32.dir/ui/OOverView.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_31) "Building CXX object CMakeFiles/autoX32.dir/ui/OOverView.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_30) "Building CXX object CMakeFiles/autoX32.dir/ui/OOverView.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OOverView.cpp.o -MF CMakeFiles/autoX32.dir/ui/OOverView.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OOverView.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OOverView.cpp
 
 CMakeFiles/autoX32.dir/ui/OOverView.cpp.i: cmake_force
@@ -506,7 +492,7 @@ CMakeFiles/autoX32.dir/ui/OOverView.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o: /home/onkel/Projects/autoX32/src/ui/OCustomWidget.cpp
 CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_32) "Building CXX object CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_31) "Building CXX object CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o -MF CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OCustomWidget.cpp
 
 CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.i: cmake_force
@@ -520,7 +506,7 @@ CMakeFiles/autoX32.dir/ui/OCustomWidget.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o: /home/onkel/Projects/autoX32/src/ui/OTrackSizer.cpp
 CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_32) "Building CXX object CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o -MF CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o.d -o CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.o -c /home/onkel/Projects/autoX32/src/ui/OTrackSizer.cpp
 
 CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.i: cmake_force
@@ -534,7 +520,7 @@ CMakeFiles/autoX32.dir/ui/OTrackSizer.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/embedded/main.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/embedded/main.cpp.o: /home/onkel/Projects/autoX32/src/embedded/main.cpp
 CMakeFiles/autoX32.dir/embedded/main.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_34) "Building CXX object CMakeFiles/autoX32.dir/embedded/main.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/autoX32.dir/embedded/main.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/embedded/main.cpp.o -MF CMakeFiles/autoX32.dir/embedded/main.cpp.o.d -o CMakeFiles/autoX32.dir/embedded/main.cpp.o -c /home/onkel/Projects/autoX32/src/embedded/main.cpp
 
 CMakeFiles/autoX32.dir/embedded/main.cpp.i: cmake_force
@@ -548,7 +534,7 @@ CMakeFiles/autoX32.dir/embedded/main.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o: /home/onkel/Projects/autoX32/src/embedded/trackdlg.cpp
 CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_35) "Building CXX object CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_34) "Building CXX object CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o -MF CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o.d -o CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.o -c /home/onkel/Projects/autoX32/src/embedded/trackdlg.cpp
 
 CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.i: cmake_force
@@ -562,7 +548,7 @@ CMakeFiles/autoX32.dir/embedded/trackdlg.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o: /home/onkel/Projects/autoX32/src/embedded/connectDlg.cpp
 CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_36) "Building CXX object CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_35) "Building CXX object CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o -MF CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o.d -o CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.o -c /home/onkel/Projects/autoX32/src/embedded/connectDlg.cpp
 
 CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.i: cmake_force
@@ -576,7 +562,7 @@ CMakeFiles/autoX32.dir/embedded/connectDlg.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/embedded/trackview.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/embedded/trackview.cpp.o: /home/onkel/Projects/autoX32/src/embedded/trackview.cpp
 CMakeFiles/autoX32.dir/embedded/trackview.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_37) "Building CXX object CMakeFiles/autoX32.dir/embedded/trackview.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_36) "Building CXX object CMakeFiles/autoX32.dir/embedded/trackview.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/embedded/trackview.cpp.o -MF CMakeFiles/autoX32.dir/embedded/trackview.cpp.o.d -o CMakeFiles/autoX32.dir/embedded/trackview.cpp.o -c /home/onkel/Projects/autoX32/src/embedded/trackview.cpp
 
 CMakeFiles/autoX32.dir/embedded/trackview.cpp.i: cmake_force
@@ -590,7 +576,7 @@ CMakeFiles/autoX32.dir/embedded/trackview.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/embedded/timeview.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/embedded/timeview.cpp.o: /home/onkel/Projects/autoX32/src/embedded/timeview.cpp
 CMakeFiles/autoX32.dir/embedded/timeview.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_38) "Building CXX object CMakeFiles/autoX32.dir/embedded/timeview.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_37) "Building CXX object CMakeFiles/autoX32.dir/embedded/timeview.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/embedded/timeview.cpp.o -MF CMakeFiles/autoX32.dir/embedded/timeview.cpp.o.d -o CMakeFiles/autoX32.dir/embedded/timeview.cpp.o -c /home/onkel/Projects/autoX32/src/embedded/timeview.cpp
 
 CMakeFiles/autoX32.dir/embedded/timeview.cpp.i: cmake_force
@@ -604,7 +590,7 @@ CMakeFiles/autoX32.dir/embedded/timeview.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o: /home/onkel/Projects/autoX32/src/res/autoX32_css.cpp
 CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_39) "Building CXX object CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_38) "Building CXX object CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o -MF CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o.d -o CMakeFiles/autoX32.dir/res/autoX32_css.cpp.o -c /home/onkel/Projects/autoX32/src/res/autoX32_css.cpp
 
 CMakeFiles/autoX32.dir/res/autoX32_css.cpp.i: cmake_force
@@ -618,7 +604,7 @@ CMakeFiles/autoX32.dir/res/autoX32_css.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o: /home/onkel/Projects/autoX32/src/dlg/OTrackDlg.cpp
 CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_40) "Building CXX object CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_39) "Building CXX object CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o -MF CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o.d -o CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.o -c /home/onkel/Projects/autoX32/src/dlg/OTrackDlg.cpp
 
 CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.i: cmake_force
@@ -632,7 +618,7 @@ CMakeFiles/autoX32.dir/dlg/OTrackDlg.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o: /home/onkel/Projects/autoX32/src/dlg/OConnectDlg.cpp
 CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_41) "Building CXX object CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_40) "Building CXX object CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o -MF CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o.d -o CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.o -c /home/onkel/Projects/autoX32/src/dlg/OConnectDlg.cpp
 
 CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.i: cmake_force
@@ -646,7 +632,7 @@ CMakeFiles/autoX32.dir/dlg/OConnectDlg.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o: /home/onkel/Projects/autoX32/src/dlg/ODlgPrefs.cpp
 CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_42) "Building CXX object CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_41) "Building CXX object CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o -MF CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o.d -o CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.o -c /home/onkel/Projects/autoX32/src/dlg/ODlgPrefs.cpp
 
 CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.i: cmake_force
@@ -660,7 +646,7 @@ CMakeFiles/autoX32.dir/dlg/ODlgPrefs.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o: /home/onkel/Projects/autoX32/src/dlg/ODlgLayout.cpp
 CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_43) "Building CXX object CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_42) "Building CXX object CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o -MF CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o.d -o CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.o -c /home/onkel/Projects/autoX32/src/dlg/ODlgLayout.cpp
 
 CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.i: cmake_force
@@ -674,7 +660,7 @@ CMakeFiles/autoX32.dir/dlg/ODlgLayout.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/utils/OConfig.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/utils/OConfig.cpp.o: /home/onkel/Projects/autoX32/src/utils/OConfig.cpp
 CMakeFiles/autoX32.dir/utils/OConfig.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_44) "Building CXX object CMakeFiles/autoX32.dir/utils/OConfig.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_43) "Building CXX object CMakeFiles/autoX32.dir/utils/OConfig.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/utils/OConfig.cpp.o -MF CMakeFiles/autoX32.dir/utils/OConfig.cpp.o.d -o CMakeFiles/autoX32.dir/utils/OConfig.cpp.o -c /home/onkel/Projects/autoX32/src/utils/OConfig.cpp
 
 CMakeFiles/autoX32.dir/utils/OConfig.cpp.i: cmake_force
@@ -688,7 +674,7 @@ CMakeFiles/autoX32.dir/utils/OConfig.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/utils/OTimer.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/utils/OTimer.cpp.o: /home/onkel/Projects/autoX32/src/utils/OTimer.cpp
 CMakeFiles/autoX32.dir/utils/OTimer.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_45) "Building CXX object CMakeFiles/autoX32.dir/utils/OTimer.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_44) "Building CXX object CMakeFiles/autoX32.dir/utils/OTimer.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/utils/OTimer.cpp.o -MF CMakeFiles/autoX32.dir/utils/OTimer.cpp.o.d -o CMakeFiles/autoX32.dir/utils/OTimer.cpp.o -c /home/onkel/Projects/autoX32/src/utils/OTimer.cpp
 
 CMakeFiles/autoX32.dir/utils/OTimer.cpp.i: cmake_force
@@ -702,7 +688,7 @@ CMakeFiles/autoX32.dir/utils/OTimer.cpp.s: cmake_force
 CMakeFiles/autoX32.dir/utils/OQueue.cpp.o: CMakeFiles/autoX32.dir/flags.make
 CMakeFiles/autoX32.dir/utils/OQueue.cpp.o: /home/onkel/Projects/autoX32/src/utils/OQueue.cpp
 CMakeFiles/autoX32.dir/utils/OQueue.cpp.o: CMakeFiles/autoX32.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_46) "Building CXX object CMakeFiles/autoX32.dir/utils/OQueue.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_45) "Building CXX object CMakeFiles/autoX32.dir/utils/OQueue.cpp.o"
 	/usr/bin/g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/autoX32.dir/utils/OQueue.cpp.o -MF CMakeFiles/autoX32.dir/utils/OQueue.cpp.o.d -o CMakeFiles/autoX32.dir/utils/OQueue.cpp.o -c /home/onkel/Projects/autoX32/src/utils/OQueue.cpp
 
 CMakeFiles/autoX32.dir/utils/OQueue.cpp.i: cmake_force
@@ -721,7 +707,6 @@ autoX32_OBJECTS = \
 "CMakeFiles/autoX32.dir/OTrackStore.cpp.o" \
 "CMakeFiles/autoX32.dir/OEngine.cpp.o" \
 "CMakeFiles/autoX32.dir/OProject.cpp.o" \
-"CMakeFiles/autoX32.dir/backend/OBackend.cpp.o" \
 "CMakeFiles/autoX32.dir/backend/OButton.cpp.o" \
 "CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o" \
 "CMakeFiles/autoX32.dir/backend/ODAW.cpp.o" \
@@ -771,7 +756,6 @@ autoX32: CMakeFiles/autoX32.dir/OService.cpp.o
 autoX32: CMakeFiles/autoX32.dir/OTrackStore.cpp.o
 autoX32: CMakeFiles/autoX32.dir/OEngine.cpp.o
 autoX32: CMakeFiles/autoX32.dir/OProject.cpp.o
-autoX32: CMakeFiles/autoX32.dir/backend/OBackend.cpp.o
 autoX32: CMakeFiles/autoX32.dir/backend/OButton.cpp.o
 autoX32: CMakeFiles/autoX32.dir/backend/OMidiMtc.cpp.o
 autoX32: CMakeFiles/autoX32.dir/backend/ODAW.cpp.o
@@ -863,7 +847,7 @@ autoX32: /usr/lib/x86_64-linux-gnu/libgobject-2.0.so
 autoX32: /usr/lib/x86_64-linux-gnu/libX11.so
 autoX32: /usr/lib/x86_64-linux-gnu/libconfig.so
 autoX32: CMakeFiles/autoX32.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_47) "Linking CXX executable autoX32"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/onkel/Projects/autoX32/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_46) "Linking CXX executable autoX32"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/autoX32.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

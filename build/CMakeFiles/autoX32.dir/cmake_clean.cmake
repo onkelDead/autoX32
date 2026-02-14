@@ -11,8 +11,6 @@ file(REMOVE_RECURSE
   "CMakeFiles/autoX32.dir/autoX32.cpp.o.d"
   "CMakeFiles/autoX32.dir/autoX32_service.cpp.o"
   "CMakeFiles/autoX32.dir/autoX32_service.cpp.o.d"
-  "CMakeFiles/autoX32.dir/backend/OBackend.cpp.o"
-  "CMakeFiles/autoX32.dir/backend/OBackend.cpp.o.d"
   "CMakeFiles/autoX32.dir/backend/OButton.cpp.o"
   "CMakeFiles/autoX32.dir/backend/OButton.cpp.o.d"
   "CMakeFiles/autoX32.dir/backend/ODAW.cpp.o"

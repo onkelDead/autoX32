@@ -376,8 +376,8 @@ void OEngine::OnJackEvent() {
             case CTL_MARKER_PRESS:
                 EngineMarker(true);
                 break;
-            case CTL_MARKER_RELEASE:
-                EngineMarker(0);
+            case CTL_MARKER_STORE:
+                //EngineMarkerStore();
                 break;
             case CTL_CLICK:
                 EngineClick();
@@ -575,17 +575,20 @@ void OEngine::EngineTeachMode() {
 }
 
 void OEngine::EngineHome() {
+    daw_range* range = m_project->GetTimeRange();
+
     if (!m_marker) {
-//        if (m_project->GetPlaying()) { 
-//            OnStop();
-//            m_backend->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
-//        }
-        m_backend->Locate(m_project->GetTimeRange()->m_loopstart);
+        m_backend->Locate(range->m_loopstart);
     }
     else {
-        m_project->GetTimeRange()->m_loopstart = m_backend->GetFrame();
-        m_project->GetTimeRange()->m_dirty = true;    
-        m_daw->SetRange(m_project->GetTimeRange()->m_loopstart, m_project->GetTimeRange()->m_loopend);          
+
+        range->m_loopstart = m_backend->GetFrame();
+        // avoid negative range (start > end)
+        if (range->m_loopstart > range->m_loopend) {
+            range->m_loopend = range->m_loopstart;
+        }
+        range->m_dirty = true;    
+        m_daw->SetRange(range->m_loopstart, range->m_loopend);          
         m_marker = false;
         m_backend->ControllerShowMarker(false);
         OnMarkerStart();
@@ -593,12 +596,18 @@ void OEngine::EngineHome() {
 }
 
 void OEngine::EngineEnd() {
+    daw_range* range = m_project->GetTimeRange();
+
     if (!m_marker)
-        m_backend->Locate(m_project->GetTimeRange()->m_loopend);
+        m_backend->Locate(range->m_loopend);
     else {
-        m_project->GetTimeRange()->m_loopend = m_backend->GetFrame();
-        m_project->GetTimeRange()->m_dirty = true;    
-        m_daw->SetRange(m_project->GetTimeRange()->m_loopstart, m_project->GetTimeRange()->m_loopend);              
+        range->m_loopend = m_backend->GetFrame();
+        // avoid negative range (end < start)
+        if (range->m_loopend < range->m_loopstart) {
+            range->m_loopstart = range->m_loopend;
+        }
+        range->m_dirty = true;    
+        m_daw->SetRange(range->m_loopstart, range->m_loopend);              
         m_marker = false;
         m_backend->ControllerShowMarker(false);
         OnMarkerEnd();

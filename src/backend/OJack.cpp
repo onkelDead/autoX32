@@ -249,28 +249,30 @@ static void jack_shutdown(void *arg) {
 
 // class OJack
 
-void on_port_connect(jack_port_id_t a, jack_port_id_t b, int connect, void* arg) {
+static void on_port_connect(jack_port_id_t a, jack_port_id_t b, int connect, void* arg) {
+    ((OJack*)arg)->OnPortConnect(a, b, connect);
+}
 
-    OJack* jack = (OJack*) arg;
+void OJack::OnPortConnect(jack_port_id_t a, jack_port_id_t b, int connect) {
 
-    const char* port_name_a = jack_port_name(jack_port_by_id(jack->m_jack_client, a));
-    const char* port_name_b = jack_port_name(jack_port_by_id(jack->m_jack_client, b));
+    const char* port_name_a = jack_port_name(jack_port_by_id(m_jack_client, a));
+    const char* port_name_b = jack_port_name(jack_port_by_id(m_jack_client, b));
 
     if (connect) {
         if (strcmp(port_name_b, ONKEL_C_IN_PORT_NAME) == 0) {
-            jack->m_config->set_string("controller_in_port", port_name_a);
+            m_config->set_string("controller_in_port", port_name_a);
         }
         if (strcmp(port_name_a, ONKEL_C_OUT_PORT_NAME) == 0) {
-            jack->m_config->set_string("controller_out_port", port_name_b);
+            m_config->set_string("controller_out_port", port_name_b);
         }
         if (strcmp(port_name_a, ONKEL_D_MMC_OUT_PORT_NAME) == 0) {
-            jack->m_config->set_string("mmc_out_port", port_name_b);
+            m_config->set_string("mmc_out_port", port_name_b);
         }
         if (strcmp(port_name_b, ONKEL_D_MMC_IN_PORT_NAME) == 0) {
-            jack->m_config->set_string("mmc_in_port", port_name_a);
+            m_config->set_string("mmc_in_port", port_name_a);
         }
         if (strcmp(port_name_b, ONKEL_D_MTC_IN_PORT_NAME) == 0) {
-            jack->m_config->set_string("mtc_in_port", port_name_a);
+            m_config->set_string("mtc_in_port", port_name_a);
         }
         
     }
@@ -332,7 +334,7 @@ OJack::OJack(OConfig* config) {
     m_buttons[CTL_CURSOR_UP] = new OButton(CTL_PREV_TRACK);
     m_buttons[CTL_CURSOR_DOWN] = new OButton(CTL_NEXT_TRACK);
     m_buttons[CTL_BUTTON_TEACH] = new OButton(CTL_TEACH_PRESS, CTL_TEACH_RELEASE, PRESS_RELEASE);
-    m_buttons[CTL_BUTTON_MARKER] = new OButton(CTL_MARKER_PRESS, CTL_MARKER_RELEASE, PRESS_RELEASE);
+    m_buttons[CTL_BUTTON_MARKER] = new OButton(CTL_MARKER_PRESS, CTL_MARKER_STORE, TIMED);
     m_buttons[CTL_BUTTON_SCRUB] = new OButton(CTL_SCRUB_ON, CTL_SCRUB_OFF, PRESS_RELEASE);
     m_buttons[CTL_BUTTON_CLICK] = new OButton(CTL_CLICK);
     m_buttons[CTL_BUTTON_CENTER] = new OButton(CTL_WHEEL_MODE);
@@ -382,31 +384,31 @@ int OJack::Connect(IOJackHandler* wnd) {
         return 1;
     }
 
-    std::string ctrl_in_port = m_parent->GetConfig()->get_string("controller_in_port");
+    std::string ctrl_in_port = m_config->get_string("controller_in_port");
     std::cout << "Jack: connect '" << ONKEL_C_IN_PORT_NAME << "' to '" << ctrl_in_port << std::endl;
     if ((errcode = jack_connect(m_jack_client, ctrl_in_port.c_str(), ONKEL_C_IN_PORT_NAME)) != 0) {
         std::cerr << "ERROR: OJack::Connect() on " << ONKEL_C_IN_PORT_NAME << " failed with error code " << errcode << std::endl;
     }
     
-    std::string ctrl_out_port = m_parent->GetConfig()->get_string("controller_out_port");
+    std::string ctrl_out_port = m_config->get_string("controller_out_port");
     std::cout << "Jack: connect '" << ONKEL_C_OUT_PORT_NAME << "' to '" << ctrl_out_port << std::endl;
     if ((errcode = jack_connect(m_jack_client, ONKEL_C_OUT_PORT_NAME, ctrl_out_port.c_str())) != 0) {
         std::cerr << "ERROR: OJack::Connect() on " << ONKEL_C_OUT_PORT_NAME << " failed with error code " << errcode << std::endl;
     }
 
-    std::string mmc_in_port = m_parent->GetConfig()->get_string("mmc_in_port");
+    std::string mmc_in_port = m_config->get_string("mmc_in_port");
     std::cout << "Jack: connect '" << ONKEL_D_MMC_IN_PORT_NAME << "' to '" << mmc_in_port << std::endl;
     if ((errcode = jack_connect(m_jack_client, mmc_in_port.c_str(), ONKEL_D_MMC_IN_PORT_NAME)) != 0) {
         std::cerr << "ERROR: OJack::Connect() on " << ONKEL_D_MMC_IN_PORT_NAME << " failed with error code " << errcode << std::endl;
     }
 
-    std::string mtc_in_port = m_parent->GetConfig()->get_string("mtc_in_port");
+    std::string mtc_in_port = m_config->get_string("mtc_in_port");
     std::cout << "Jack: connect '" << ONKEL_D_MTC_IN_PORT_NAME << "' to '" << mtc_in_port << std::endl;
     if ((errcode = jack_connect(m_jack_client, mtc_in_port.c_str(), ONKEL_D_MTC_IN_PORT_NAME)) != 0) {
         std::cerr << "ERROR: OJack::Connect() on " << ONKEL_D_MTC_IN_PORT_NAME << " failed with error code " << errcode << std::endl;
     }
     
-    std::string mmc_out_port = m_parent->GetConfig()->get_string("mmc_out_port");
+    std::string mmc_out_port = m_config->get_string("mmc_out_port");
     std::cout << "Jack: connect '" << ONKEL_D_MMC_OUT_PORT_NAME << "' to '" << mmc_out_port << std::endl;
     if ((errcode = jack_connect(m_jack_client, ONKEL_D_MMC_OUT_PORT_NAME, mmc_out_port.c_str())) != 0) {
         std::cerr << "ERROR: OJack::Connect() on " << ONKEL_D_MMC_OUT_PORT_NAME << " failed with error code " << errcode << std::endl;
@@ -451,12 +453,8 @@ int OJack::ProcessMMCEvent(uint8_t* data, size_t len) {
                 Notify(MMC_STOP);
                 break;
             case 2:
-                Notify(MMC_PLAY);
-                break;
             case 3:
                 Notify(MMC_PLAY);
-                break;
-            case 0x44:
                 break;
         }
         return 1;
@@ -725,6 +723,7 @@ void OJack::ControlerShowMtcComplete(uint8_t s) {
     for (i = 8; i > highest; i--) {
         sysex->buf[16 - i] = 0;
     }
+
     ctl_out.push(sysex);
 }
 
