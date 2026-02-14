@@ -1,3 +1,0 @@
-/home/onkel/Projects/autoX32/src/build/CMakeFiles/autoX32.dir
-/home/onkel/Projects/autoX32/src/build/CMakeFiles/edit_cache.dir
-/home/onkel/Projects/autoX32/src/build/CMakeFiles/rebuild_cache.dir
