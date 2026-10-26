@@ -24,13 +24,15 @@ OEngine::OEngine() {
     m_mixer = new OX32();
     m_project = new OProject();
     m_daw = new ODAW();
-    m_backend = new OJack(&m_config);
-
+    m_backend = OJack::getInstance();
+    m_backend->SetConfig(&m_config);
+    
     m_project->SetMixer(m_mixer);
  
 }
 
 OEngine::OEngine(const OEngine& orig) {
+    
 }
 
 OEngine::~OEngine() {
@@ -39,7 +41,6 @@ OEngine::~OEngine() {
             StopEngine();
         }
         m_backend->Disconnect();
-        delete m_backend;
         m_backend = nullptr;
     }
     if (m_daw) {
@@ -57,6 +58,7 @@ OEngine::~OEngine() {
         delete m_project;
         m_project = nullptr;
     }
+
 }
 
 int OEngine::InitDaw(IODawHandler* dawHandler) {
@@ -137,7 +139,6 @@ void OEngine::StopEngine() {
 }
 
 void OEngine::OnTimer(void* user_data)  {
-    //m_backend->ReconnectPorts();
     OnMixerEvent();
     OnJackEvent();
 }
@@ -315,8 +316,6 @@ void OEngine::OnJackEvent() {
             case CTL_TOUCH_RELEASE:
                 m_backend->m_fader_touched = false;
                 if (pSelectedTrack != nullptr && pSelectedTrack->IsRecording()) {
-//                    pSelectedTrack->SetRecording(false);
-//                    m_backend->ControllerShowRec(false);
                     EngineToggleTrackRecord();
                 }
                 break;
@@ -462,7 +461,7 @@ void OEngine::UnselectTrack() {
 
 void OEngine::EngineBpmTime() {
     m_backend->SetTimeMode(!m_backend->GetTimeMode());
-    m_backend->ControllerShowBpmTime(m_backend->GetTimeMode());
+    m_backend->ControllerShowBpmTime(m_backend->GetTimeMode() ? 2 : 0);
 }
 
 void OEngine::EngineLocate(bool partial) {
@@ -590,7 +589,7 @@ void OEngine::EngineHome() {
         range->m_dirty = true;    
         m_daw->SetRange(range->m_loopstart, range->m_loopend);          
         m_marker = false;
-        m_backend->ControllerShowMarker(false);
+        m_backend->ControllerShowMarker(0);
         OnMarkerStart();
     }
 }
@@ -609,7 +608,7 @@ void OEngine::EngineEnd() {
         range->m_dirty = true;    
         m_daw->SetRange(range->m_loopstart, range->m_loopend);              
         m_marker = false;
-        m_backend->ControllerShowMarker(false);
+        m_backend->ControllerShowMarker(0);
         OnMarkerEnd();
     }
 }
@@ -766,7 +765,7 @@ void OEngine::EngineMarker(bool val) {
     else if (!m_marker && val) {
         m_marker = true;
     }
-    m_backend->ControllerShowMarker(m_marker);
+    m_backend->ControllerShowMarker(m_marker ? 2 : 0);
 }
 
 void OEngine::EngineCenterThin() {
@@ -797,11 +796,8 @@ void OEngine::EngineFaderNext() {
     IOTrackStore* pSelectedTrack = m_project->GetTrackSelected();
     if (pSelectedTrack) {
         if (pSelectedTrack->GetPlayhead()->next) {
-            int actval = pSelectedTrack->GetPlayhead()->time;
-            std::cout << "Act val " << actval << std::endl;
             int newval = pSelectedTrack->GetPlayhead()->next->time;
             m_backend->SetFrame(newval + 1);
-            std::cout << "New val " << newval << std::endl;
             EngineLocate(false);
         }
     }    

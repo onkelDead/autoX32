@@ -17,6 +17,8 @@
 #ifndef IOX32_H
 #define IOX32_H
 
+#include <string>
+
 #include <libxml/encoding.h>
 #include <libxml/xmlwriter.h>
 #include <libxml/parser.h>

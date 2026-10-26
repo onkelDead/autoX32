@@ -1,33 +1,44 @@
-#pragma ponce
+#pragma once
 
 #include <string>
 #include <chrono>
 #include <inttypes.h>
 #include "OTypes.h"
-#include "IOButton.h"
+#include "IOControl.h"
 #include "IOBackend.h"
 
-typedef enum button_mode {
-    TIMED,
-    PRESS_RELEASE,
-    KNOB,
-    TOUCH,
-    FADER
-} button_mode;
 
-class OButton : public IOButton {
+class OButton : public IOControl {
 public:
-    OButton(JACK_EVENT short_event, JACK_EVENT long_event) : m_short_event(short_event), m_long_event(long_event), m_mode(TIMED) {}
-    OButton(JACK_EVENT event) : m_short_event(event), m_long_event(event), m_mode(TIMED) {}
-    OButton(JACK_EVENT press_event, JACK_EVENT release_event, button_mode mode) : m_short_event(press_event), m_long_event(release_event), m_mode(mode) {}
-    OButton(JACK_EVENT event, uint8_t *sink) : m_short_event(event), m_sink(sink), m_mode(FADER) {}
+    OButton(JACK_EVENT short_event, JACK_EVENT long_event) : m_short_event(short_event), m_long_event(long_event) {}
+    OButton(JACK_EVENT event) : m_short_event(event), m_long_event(event) {}
+    OButton(JACK_EVENT press_event, JACK_EVENT release_event, uint8_t bd, uint8_t bt) : m_short_event(press_event), m_long_event(release_event) {
+        m_raw_buf.buf[0] = bd; 
+        m_raw_buf.buf[1] = bt;
+        m_raw_buf.buf[2] = 0x00;
+        m_raw_buf.len = 3;
 
-
+    }
+    OButton(JACK_EVENT event, uint8_t *sink) : m_short_event(event), m_sink(sink) {}
+    OButton(JACK_EVENT event, uint8_t bd, uint8_t bt) : m_short_event(event), m_long_event(event) {
+        m_raw_buf.buf[0] = bd; 
+        m_raw_buf.buf[1] = bt;
+        m_raw_buf.buf[2] = 0x00;
+        m_raw_buf.len = 3;
+    }
+        
     void Process(uint8_t *val, IOBackend* backend);
-private:
-    uint8_t *m_sink;
-    button_mode m_mode;
+    void Show(uint8_t val, IOBackend* backend);
+
+    void LedOn(IOBackend* backend);
+    void LedOff(IOBackend* backend);
+    void LedBlink(IOBackend* backend);
+
+protected:
     JACK_EVENT m_short_event;
     JACK_EVENT m_long_event;
-    std::chrono::_V2::steady_clock::time_point down_time;
+    ctl_command m_raw_buf;
+
+private:
+    uint8_t *m_sink;
 };

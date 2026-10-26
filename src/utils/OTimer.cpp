@@ -18,6 +18,7 @@
 #include "OTimer.h"
 #include "OTypes.h"
 #include "OMainWnd.h"
+#include <cassert>
 
 OTimer::OTimer() {
     m_stopped = true;

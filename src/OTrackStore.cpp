@@ -230,9 +230,6 @@ track_entry* OTrackStore::InternalGetEntryAtPosition(int pos, bool seek) {
     if (!seek) {
         if (entry->next == nullptr) return entry;
         if (entry->next->time <= pos) return entry->next;
-//        while (entry->next && entry->next->time < pos) {
-//           entry = entry->next;
-//        }
         return entry;
     }
     

@@ -350,8 +350,7 @@ void OProject::StopRecord() {
 }
 
 IOTrackStore* OProject::GetTrack(std::string path) {
-    auto e = m_tracks.find(path);
-    if (e != m_tracks.end())
+    if (m_tracks.contains(path))
         return m_tracks[path];
     return NULL;
 }

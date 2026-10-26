@@ -20,7 +20,7 @@
 #include "IOJackHandler.h"
 #include "OMidiMtc.h"
 #include "OQueue.h"
-#include "IOButton.h"
+#include "IOControl.h"
 
 #define ONKEL_C_IN_PORT "Onkel Controller in"
 #define ONKEL_C_IN_PORT_NAME "autoX32:Onkel Controller in"
@@ -69,9 +69,14 @@
 #define CTL_GAIN                0x50
 #define CTL_FADER_TOUCHED       0x6e
 
+#define CTL_DOMAIN_BTN          0xb0
+
 class IOBackend {
 public:
     virtual ~IOBackend(){}
+
+    virtual void SetConfig(OConfig*) = 0;
+
     virtual int Connect(IOJackHandler* wnd) = 0;
     virtual void Disconnect() = 0;
     
@@ -91,10 +96,12 @@ public:
     virtual void ControllerReset() = 0;
     
     virtual void ControllerShowPlayState(E_TRANSPORT_STATE val) = 0;
+    virtual void ControllerShowPlay(uint8_t val) = 0;
+    virtual void ControllerShowStop(uint8_t val) = 0;
     virtual void ControllerShowDrop(bool val) = 0;
     virtual void ControllerShowTeach(bool val) = 0;
-    virtual void ControllerShowTeachMode(bool) = 0;
-    virtual void ControllerShowSelect(bool) = 0;
+    virtual void ControllerShowTeachMode(uint8_t) = 0;
+    virtual void ControllerShowSelect(uint8_t) = 0;
     virtual void ControllerShowMaster(bool) = 0;
     virtual void ControllerShowMute(int) = 0;
     virtual void ControllerShowRec(bool) = 0;
@@ -103,7 +110,7 @@ public:
     virtual void ControllerShowLCDName(std::string name, int color) = 0;
     virtual void ControllerShowLevel(float) = 0;
     
-    virtual void ControllerShowBpmTime(bool) = 0;
+    virtual void ControllerShowBpmTime(uint8_t) = 0;
     
     virtual void ControllerClearMtc() = 0;
     virtual void ControlerShowMtcComplete(uint8_t) = 0;
@@ -115,14 +122,14 @@ public:
     virtual void ControllerShowActive(bool) = 0;
     virtual void ControllerCustom(uint8_t, uint8_t, uint8_t) = 0;
     
-    virtual void ControllerShowMarker(bool) = 0;
+    virtual void ControllerShowMarker(uint8_t) = 0;
     virtual void ControllerShowCycle(bool) = 0;
     
     virtual void Play(bool) = 0;
     virtual void Stop(bool) = 0;
     
     virtual void Locate(int) = 0;
-    virtual void Shuffle(bool) = 0;
+
     virtual void SetFrame(int) = 0;
 
     virtual void QuarterFrame(uint8_t) = 0;
@@ -149,7 +156,7 @@ public:
     
     virtual bool GetScrub() = 0;
     
-    std::map<int, IOButton*> m_buttons;
+    std::map<int, IOControl*> m_controls;
 
 protected: 
 

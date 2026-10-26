@@ -25,6 +25,9 @@ add_executable(autoX32
         OProject.cpp
         
         backend/OButton.cpp
+        backend/OTouchButton.cpp
+        backend/OTimedButton.cpp
+        backend/OWheel.cpp
         backend/OMidiMtc.cpp
         backend/ODAW.cpp
         backend/OX32.cpp
