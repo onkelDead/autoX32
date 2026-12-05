@@ -81,7 +81,6 @@ enum JACK_EVENT {
     CTL_RANGE_PREV,
     CTL_RANGE_NEXT,
     CTL_RANGE_F4,
-    CTL_RANGE_DELETE,
 };
 
 enum DAW_PATH {

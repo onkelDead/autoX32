@@ -42,7 +42,7 @@ void OService::StartProcessing() {
     
     m_active = true;
 
-    m_backend->ControllerShowActive(true);
+    m_controller->ControllerShowActive(true);
     
     std::cout << "Processing started." << std::endl;
     while(m_active) {
@@ -53,7 +53,7 @@ void OService::StartProcessing() {
     
     UnselectTrack();
     
-    m_backend->ControllerReset();
+    m_controller->Reset();
     
     StopEngine();
     m_project->Save();
@@ -72,9 +72,9 @@ void OService::GetTrackConfig(IOTrackStore* trackstore){
 }
 
 void OService::OnProjectLoad() {
-    m_backend->ControllerShowTeachMode(m_project->GetLockTeach());
-    m_backend->ControllerShowTeach(m_project->GetTeachActive());
-    m_backend->ControllerShowStepMode(m_project->GetStepMode());
-    m_backend->ControllerShowWheelMode(m_project->GetWheelMode());
+    m_controller->ControllerShowTeachMode(m_project->GetLockTeach());
+    m_controller->ControllerShowTeach(m_project->GetTeachActive());
+    m_controller->ControllerShowStepMode(m_project->GetStepMode());
+    m_controller->ControllerShowWheelMode(m_project->GetWheelMode());
     
 }

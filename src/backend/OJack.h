@@ -24,11 +24,10 @@
 #include "IOBackend.h"
 #include "IOJackHandler.h"
 #include "OConfig.h"
-#include "OTouchButton.h"
-#include "OTimedButton.h"
-#include "OWheel.h"
+#include "OController.h"
+#include "OQueue.h"
 
-#include <map>
+#include <memory>
 
 class OJack : public IOBackend {
 public:
@@ -38,13 +37,12 @@ public:
         return &instance;
     }
 
-    virtual ~OJack() {};
-
-    void Init();
+    virtual ~OJack() = default;
 
     int Connect(IOJackHandler* wnd);
     void Disconnect();
     void ReconnectPorts();
+    IOController* GetController() override { return m_controller.get(); }
 
     jack_port_t* RegisterPort(const char *port_name,
                                     const char *port_type,
@@ -53,43 +51,12 @@ public:
 
     int ProcessMMCEvent(uint8_t* data, size_t len);
     int ProcessMTCEvent(uint8_t* data);
-    int ProcessControllerEvent(uint8_t* data, size_t size);
     
     void OnPortConnect(jack_port_id_t a, jack_port_id_t b, int connect);
 
     void Play(bool);
     void Stop(bool);
     void Locate(int);
-    
-    void ControllerReset();
-    
-    void ControllerShowPlayState(E_TRANSPORT_STATE val);
-    void ControllerShowPlay(uint8_t val);
-    void ControllerShowStop(uint8_t val);
-    void ControllerShowDrop(bool val);
-    void ControllerShowMaster(bool);
-    void ControllerShowMute(int);
-    void ControllerShowRec(bool);
-    void ControllerShowTeach(bool val);
-    void ControllerShowSelect(uint8_t val);        
-    void ControllerShowTeachMode(uint8_t);
-    void ControllerShowLCDName(std::string, int color);
-    void ControllerShowLevel(float);
-    void ControllerShowStepMode(int val);
-    
-    void ControllerClearMtc();
-    void ControlerShowMtcComplete(uint8_t);
-    void ControlerShowMtcQuarter(uint8_t);
-    void ControllerShowScrub();
-    void ControllerShowMarker(uint8_t);
-    void ControllerShowCycle(bool val);
-    
-    void ControllerShowWheelMode(bool);
-    
-    void ControllerCustom(uint8_t c, uint8_t a, uint8_t b);
-    void ControllerShowActive(bool);
-    
-    void ControllerShowBpmTime(uint8_t val);
     
     OMidiMtc* GetMidiMtc() { return &m_midi_mtc; }
     
@@ -98,19 +65,14 @@ public:
     void QuarterFrame(uint8_t);
     
     std::string GetTimeCode();
-    uint8_t* GetTimeDiggits();
     
     void LoopStart();
     void LoopEnd();
     bool GetLoopState();
     void SetLoopState(bool);
     
-    void SetTimeMode(bool val);
-    bool GetTimeMode();
-    
-    bool GetScrub() { return m_scrub; }
-
     jack_client_t *m_jack_client = nullptr;
+    OQueue<uint8_t> mmc_out;
 
     std::string m_timecode;
 
@@ -126,7 +88,6 @@ public:
 
     void SetConfig(OConfig* config) {
         m_config = config;
-        Init();
     }
     OConfig *m_config;
 
@@ -135,12 +96,8 @@ private:
     //OJack(OConfig* config);
 
     bool m_loop_state = false;
-    bool m_drop_button_down = false;
-    bool m_drop_range_chord = false;
-    bool m_f4_button_down = false;
-    bool m_f4_started_while_drop_down = false;
-
     OMidiMtc m_midi_mtc;
+    std::unique_ptr<OController> m_controller = std::make_unique<OController>();
 
     
 };

@@ -7,13 +7,13 @@ OTouchButton::OTouchButton(JACK_EVENT press_event, JACK_EVENT release_event, uin
         m_raw_buf.len = 3;
 }
 
-void OTouchButton::Process(uint8_t* val, IOBackend* backend) {
+void OTouchButton::Process(uint8_t* val, IOController* controller) {
         if (val[2])
         {
-                backend->Notify(m_short_event);
+                controller->Notify(m_short_event);
         }
         else
         {
-                backend->Notify(m_long_event);
+                controller->Notify(m_long_event);
         }
 }

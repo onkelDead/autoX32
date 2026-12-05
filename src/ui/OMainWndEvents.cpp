@@ -251,9 +251,11 @@ void OMainWnd::on_button_play_clicked() {
     if (!m_button_play->get_active()) {
         m_project->SetPlaying(false);
         m_backend->Stop(true);
+        m_controller->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
     } else {
         m_project->SetPlaying(true);
         m_backend->Play(true);
+        m_controller->ControllerShowPlayState(E_TRANSPORT_STATE::PLAY);
     }
 }
 

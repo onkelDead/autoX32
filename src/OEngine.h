@@ -24,6 +24,7 @@
 #include "ODAW.h"
 #include "IOMixer.h"
 #include "IOBackend.h"
+#include "IOController.h"
 
 class OEngine : public IOEngine, public IOTimerEvent, public IODawHandler, public IOMessageHandler, public IOJackHandler {
 public:
@@ -96,6 +97,7 @@ protected:
     ODAW* m_daw = nullptr;
     IOMixer* m_mixer = nullptr;
     IOBackend* m_backend = nullptr;
+    IOController* m_controller = nullptr;
 
     OQueue<JACK_EVENT> m_jackqueue;
     OQueue<IOscMessage*> my_messagequeue;

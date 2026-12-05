@@ -25,11 +25,11 @@ Englische Fassung: [CONTROLLER.md](CONTROLLER.md).
 | **F6** | Kurzes Drücken speichert das Projekt. Länger als eine Sekunde halten, um das Beenden anzufordern; im Dienstmodus wird die Verarbeitung beendet und gespeichert. |
 | **BPM/Time** | Schaltet die BPM-/Zeit-Anzeige des Controllers um. |
 | **Master** | Schaltet die Master-Anzeige um. Eine weitere Funktion für den Master-Kanal ist derzeit nicht implementiert. |
-| **Select** | Hebt die aktuelle Track-Auswahl auf. |
+| **Select** | Hebt die aktuelle Track-Auswahl auf. Im Drop-Modus wird stattdessen der ausgewählte Track gelöscht. |
 | **Mute** | Mit ausgewähltem Track wird dessen Stummschaltung umgeschaltet. Ohne ausgewählten Track wird die Stummschaltung der Automationswiedergabe umgeschaltet. |
 | **Rec** | Schaltet die Aufnahme für den ausgewählten Track um. |
 | **Click** | Fügt am aktuellen Abspielpunkt des ausgewählten Tracks einen Automationspunkt hinzu; die Taste schaltet kein Metronom um. |
-| **Drop** | Schaltet bei ausgewähltem Track den Track-Löschmodus um. Im Löschmodus den Encoder-Knopf drücken, um den ausgewählten Track sofort zu löschen. Drop erneut drücken, um den Modus zu verlassen. |
+| **Drop** | Schaltet den gemeinsamen Löschmodus um, auch wenn kein Track ausgewählt ist. Im aktiven Modus löscht Select oder der Encoder-Knopf den ausgewählten Track oder F4 den ausgewählten gespeicherten Bereich. Nach erfolgreichem Löschen wird der Modus beendet. Drop erneut drücken, um den Modus ohne Löschen zu verlassen. |
 | **Encoder-Knopf drücken** | Normalerweise ohne Funktion. Im Drop-Modus wird der ausgewählte Track gelöscht. |
 
 ## Navigation und Fader-Steuerung
@@ -52,7 +52,7 @@ Englische Fassung: [CONTROLLER.md](CONTROLLER.md).
 - **Innerhalb von zwei Sekunden erneut kurz antippen:** Wählt den nächsten gespeicherten Bereich aus und übernimmt dessen Loop-Grenzen. Die Abspielposition wird nicht versetzt und die Wiedergabe nicht gestoppt. Jeder Tastendruck startet das Zwei-Sekunden-Zeitfenster neu.
 - **Nach Ablauf des Zeitfensters:** Beim nächsten kurzen Antippen wird der aktuelle Bereich erneut angezeigt und ein neues Zeitfenster gestartet, statt zum nächsten Bereich zu wechseln.
 - **Länger als eine Sekunde halten:** Speichert den aktuellen Loop-Bereich mit einer automatisch vergebenen ID. Ein doppelter Bereich wird ignoriert.
-- **Drop gedrückt halten und F4 kurz antippen:** Löscht den aktuell ausgewählten gespeicherten Bereich ohne Bestätigung.
+- **Drop-Modus:** Ein kurzer oder langer Druck auf F4 löscht den aktuell ausgewählten gespeicherten Bereich ohne Bestätigung und beendet anschließend den Drop-Modus.
 
 Der Bereichsdialog lässt sich über das Uhrsymbol in der Symbolleiste oder mit **Strg+R** öffnen. Er folgt der aktuellen Auswahl und wird normalerweise zwei Sekunden nach dem letzten F4-Tastendruck geschlossen. Mit den **Pfeiltasten nach oben/unten** kann ein anderer Bereich ausgewählt werden; bei dieser Navigation bleibt der Dialog geöffnet. Ist der Dialog sichtbar, mit **F2** auf der Tastatur die ID des ausgewählten Bereichs direkt bearbeiten; **Enter** übernimmt die Änderung, **Escape** verwirft sie. Beim Umbenennen bleibt der Dialog ebenfalls geöffnet.
 
@@ -65,4 +65,4 @@ Abspielposition zu versetzen oder die Wiedergabe zu stoppen.
 
 - Im normalen Jog-Modus entsprechen die drei mit F2 wählbaren Schrittweiten ungefähr 15 Sekunden, 1 Sekunde und einem Frame bei 30 fps.
 - Der Zoom-Modus des Rads (Center) hat Vorrang vor der Schrittweite. Auch das Gedrückthalten von Scrub schaltet das Jog-Rad auf Zoom um.
-- Der Drop-Modus kann nur bei ausgewähltem Track aktiviert werden. Wird die Track-Auswahl aufgehoben, wird auch Drop deaktiviert.
+- Der Drop-Modus kann mit oder ohne ausgewählten Track aktiviert werden. Wird die Track-Auswahl aufgehoben, wird auch Drop deaktiviert. F4 löscht den ausgewählten gespeicherten Bereich, der Encoder-Knopf den ausgewählten Track.

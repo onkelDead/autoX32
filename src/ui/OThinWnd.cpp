@@ -92,7 +92,7 @@ bool OThinWnd::on_delete_event(GdkEventAny *any_event) {
 bool OThinWnd::Shutdown() {
     bool ret_code = false;
 
-    m_backend->ControllerReset();
+    m_controller->Reset();
     
     m_mixer->Disconnect();
     m_daw->Disconnect();
@@ -208,10 +208,10 @@ void OThinWnd::OnCenterThin() {
 }
 
 void OThinWnd::OnProjectLoad() {
-    m_backend->ControllerShowTeachMode(m_project->GetLockTeach());
-    m_backend->ControllerShowTeach(m_project->GetTeachActive());
-    m_backend->ControllerShowStepMode(m_project->GetStepMode());
-    m_backend->ControllerShowWheelMode(m_project->GetWheelMode());
+    m_controller->ControllerShowTeachMode(m_project->GetLockTeach());
+    m_controller->ControllerShowTeach(m_project->GetTeachActive());
+    m_controller->ControllerShowStepMode(m_project->GetStepMode());
+    m_controller->ControllerShowWheelMode(m_project->GetWheelMode());
     
 }
 

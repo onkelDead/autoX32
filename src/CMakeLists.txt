@@ -33,6 +33,7 @@ add_executable(autoX32
         backend/OMidiMtc.cpp
         backend/ODAW.cpp
         backend/OX32.cpp
+        backend/OController.cpp
         backend/OJack.cpp
         backend/OscMessage.cpp
         backend/OscCache.cpp

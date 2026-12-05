@@ -8,11 +8,11 @@ OWheel::OWheel(JACK_EVENT left_event, JACK_EVENT right_event, uint8_t bt) :  m_l
         m_raw_buf.len = 3;
 }
 
-void OWheel::Process(uint8_t* val, IOBackend* backend) 
+void OWheel::Process(uint8_t* val, IOController* controller)
 {
         if(val[2] == 0x01)
-                backend->Notify(m_left_event);
+                controller->Notify(m_left_event);
         else
-                backend->Notify(m_right_event);
+                controller->Notify(m_right_event);
 
 }

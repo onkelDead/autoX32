@@ -142,7 +142,7 @@ void OMainWnd::OnUIOperation() {
             {
                 IOTrackStore *sts = (IOTrackStore*)op->context;
                 if (m_project->GetTrackSelected() == sts) {
-                    m_backend->ControllerShowRec(sts->IsRecording());
+                    m_controller->ControllerShowRec(sts->IsRecording());
                 }
             }
                 break;

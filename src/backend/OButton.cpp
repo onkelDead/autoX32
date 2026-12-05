@@ -1,41 +1,41 @@
 #include "OButton.h"
 
-void OButton::Process(uint8_t *val, IOBackend *backend)
+void OButton::Process(uint8_t *val, IOController *controller)
 {
         if (val[2])
-                backend->Notify(m_short_event);
+                controller->Notify(m_short_event);
 }
 
-void OButton::Show(uint8_t val, IOBackend* backend) 
+void OButton::Show(uint8_t val, IOController* controller)
 {
         switch (val) {
                 case 0:
-                        LedOff(backend);
+                        LedOff(controller);
                         break;
                 case 1:
-                        LedOn(backend);
+                        LedOn(controller);
                         break;
                 case 2:
-                        LedBlink(backend);
+                        LedBlink(controller);
                         break;
         }
 }
 
-void OButton::LedOff(IOBackend* backend) 
+void OButton::LedOff(IOController* controller)
 {
         m_raw_buf.buf[2] = 0x00;
-        backend->ctl_out.push(&m_raw_buf);
+        controller->GetOutputQueue().push(&m_raw_buf);
 }
 
-void OButton::LedOn(IOBackend* backend) 
+void OButton::LedOn(IOController* controller)
 {
         m_raw_buf.buf[2] = 0x41;
-        backend->ctl_out.push(&m_raw_buf);
+        controller->GetOutputQueue().push(&m_raw_buf);
 }
 
-void OButton::LedBlink(IOBackend* backend) 
+void OButton::LedBlink(IOController* controller)
 {
         m_raw_buf.buf[2] = 0x40;
-        backend->ctl_out.push(&m_raw_buf);
+        controller->GetOutputQueue().push(&m_raw_buf);
 }
 

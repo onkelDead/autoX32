@@ -5,13 +5,13 @@ OTimedButton::OTimedButton(JACK_EVENT short_event, JACK_EVENT long_event, uint8_
 
 }
 
-void OTimedButton::Process(uint8_t* val , IOBackend* backend)
+void OTimedButton::Process(uint8_t* val, IOController* controller)
 {
         if (val[2])
         {
                 if (m_short_event == m_long_event)
                 {
-                        backend->Notify(m_short_event);
+                        controller->Notify(m_short_event);
                         return;
                 }
                 down_time = std::chrono::steady_clock::now();
@@ -24,9 +24,8 @@ void OTimedButton::Process(uint8_t* val , IOBackend* backend)
                         return;
                 }
                 if (down_time + std::chrono::milliseconds(1000) < std::chrono::steady_clock::now())
-                        backend->Notify(m_long_event);
+                        controller->Notify(m_long_event);
                 else
-                        backend->Notify(m_short_event);
+                        controller->Notify(m_short_event);
         }
-
 }

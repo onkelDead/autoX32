@@ -27,6 +27,7 @@ OEngine::OEngine() {
     m_project = new OProject();
     m_daw = new ODAW();
     m_backend = OJack::getInstance();
+    m_controller = m_backend->GetController();
     m_backend->SetConfig(&m_config);
     
     m_project->SetMixer(m_mixer);
@@ -110,8 +111,8 @@ int OEngine::InitBackend(IOJackHandler* jackHandler) {
         return 1;
     }
 
-    m_backend->ControllerReset();
-    m_backend->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
+    m_controller->Reset();
+    m_controller->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
     
     std::cout << "Backend initialized" << std::endl;
     return 0;
@@ -303,12 +304,12 @@ void OEngine::OnMixerEvent() {
                 switch(upd) {
                     case 1:
                         if (trackstore->IsRecording())
-                            m_backend->ControllerShowLevel(msg->GetVal(0)->GetFloat());
+                            m_controller->ControllerShowLevel(msg->GetVal(0)->GetFloat());
                         break;
                     case 2:
                     case 3:
                         m_rangeDisplayDeadline.reset();
-                        m_backend->ControllerShowLCDName(trackstore->GetName(), trackstore->GetColor_index());
+                        m_controller->ControllerShowLCDName(trackstore->GetName(), trackstore->GetColor_index());
                         break;
                 }
             }
@@ -403,10 +404,10 @@ void OEngine::OnJackEvent() {
                 EngineFader();
                 break;
             case CTL_TOUCH:
-                m_backend->m_fader_touched = true;
+                m_controller->SetFaderTouched(true);
                 break;
             case CTL_TOUCH_RELEASE:
-                m_backend->m_fader_touched = false;
+                m_controller->SetFaderTouched(false);
                 if (pSelectedTrack != nullptr && pSelectedTrack->IsRecording()) {
                     EngineToggleTrackRecord();
                 }
@@ -427,7 +428,11 @@ void OEngine::OnJackEvent() {
                 EngineSelectPrevTrack();
                 break;
             case CTL_UNSELECT:
-                EngineUnselectTrack();
+                if (m_controller->GetDropMode()) {
+                    EngineDropTrack();
+                } else {
+                    EngineUnselectTrack();
+                }
                 break;
             case CTL_DROP_TRACK:
                 EngineDropMode();
@@ -445,12 +450,12 @@ void OEngine::OnJackEvent() {
                 EngineToggleTrackRecord();
                 break;
             case CTL_SCRUB_ON:
-                m_backend->m_scrub = true;
-                m_backend->ControllerShowScrub();
+                m_controller->SetScrub(true);
+                m_controller->ControllerShowScrub();
                 break;
             case CTL_SCRUB_OFF:
-                m_backend->m_scrub = false;
-                m_backend->ControllerShowScrub();
+                m_controller->SetScrub(false);
+                m_controller->ControllerShowScrub();
                 break;
             case CTL_STEP_MODE:
                 EngineStepMode();
@@ -474,7 +479,11 @@ void OEngine::OnJackEvent() {
                 EngineClick();
                 break;
             case CTL_RANGE_STORE:
-                EngineRangeStore();
+                if (m_controller->GetDropMode()) {
+                    EngineRangeDelete();
+                } else {
+                    EngineRangeStore();
+                }
                 break;
             case CTL_RANGE_NEXT:
                 EngineRangeNext();
@@ -483,10 +492,11 @@ void OEngine::OnJackEvent() {
                 EngineRangePrev();
                 break;
             case CTL_RANGE_F4:
-                EngineRangeF4();
-                break;
-            case CTL_RANGE_DELETE:
-                EngineRangeDelete();
+                if (m_controller->GetDropMode()) {
+                    EngineRangeDelete();
+                } else {
+                    EngineRangeF4();
+                }
                 break;
             case CTL_LOOP_START:
                 std::cout << "SetRange start " << m_project->GetTimeRange()->m_loopstart << std::endl;
@@ -527,11 +537,11 @@ void OEngine::SelectTrack(std::string path, bool selected) {
         IOTrackStore* sts = m_project->SelectTrack(path);
         if (sts) {
             std::cout << "Select track path '" << sts->GetPath() << "'" << std::endl;
-            m_backend->ControllerShowLevel(sts->GetPlayhead()->val.f);
-            m_backend->ControllerShowLCDName(sts->GetName(), sts->GetColor_index());
-            m_backend->ControllerShowSelect(true);
-            m_backend->ControllerShowMute(sts->IsMuted());
-            m_backend->ControllerShowRec(sts->IsRecording());
+            m_controller->ControllerShowLevel(sts->GetPlayhead()->val.f);
+            m_controller->ControllerShowLCDName(sts->GetName(), sts->GetColor_index());
+            m_controller->ControllerShowSelect(true);
+            m_controller->ControllerShowMute(sts->IsMuted());
+            m_controller->ControllerShowRec(sts->IsRecording());
             if (path.starts_with("/ch")) {
                 char idx[4] = {0, };
                 memcpy(idx, path.data()+4, 2);
@@ -541,11 +551,11 @@ void OEngine::SelectTrack(std::string path, bool selected) {
         OnSelectTrack();
     } else {
         
-        m_backend->ControllerShowLCDName("", 0);
-        m_backend->ControllerShowSelect(false);
-        m_backend->ControllerShowMute(m_mute ? 2 : 0);
-        m_backend->ControllerShowRec(false);
-        m_backend->ControllerShowLevel(0.0);
+        m_controller->ControllerShowLCDName("", 0);
+        m_controller->ControllerShowSelect(false);
+        m_controller->ControllerShowMute(m_mute ? 2 : 0);
+        m_controller->ControllerShowRec(false);
+        m_controller->ControllerShowLevel(0.0);
     }
 }
 
@@ -557,20 +567,20 @@ void OEngine::UnselectTrack() {
     
     std::string path = sts->GetPath();
     m_project->UnselectTrack();
-    m_backend->ControllerShowLCDName("", 0);
-    m_backend->ControllerShowSelect(false);
-    m_backend->ControllerShowMute(m_mute ? 2 : 0);
-    m_backend->ControllerShowRec(false);
-    m_backend->ControllerShowLevel(0.0);
-    if (m_backend->m_drop_mode) {
-        m_backend->ControllerShowDrop(false);
-        m_backend->m_drop_mode = false;
+    m_controller->ControllerShowLCDName("", 0);
+    m_controller->ControllerShowSelect(false);
+    m_controller->ControllerShowMute(m_mute ? 2 : 0);
+    m_controller->ControllerShowRec(false);
+    m_controller->ControllerShowLevel(0.0);
+    if (m_controller->GetDropMode()) {
+        m_controller->ControllerShowDrop(false);
+        m_controller->SetDropMode(false);
     }
 }
 
 void OEngine::EngineBpmTime() {
-    m_backend->SetTimeMode(!m_backend->GetTimeMode());
-    m_backend->ControllerShowBpmTime(m_backend->GetTimeMode() ? 2 : 0);
+    m_controller->SetTimeMode(!m_controller->GetTimeMode());
+    m_controller->ControllerShowBpmTime(m_controller->GetTimeMode() ? 2 : 0);
 }
 
 void OEngine::EngineLocate(bool partial) {
@@ -579,10 +589,10 @@ void OEngine::EngineLocate(bool partial) {
         sc = UpdatePos(m_backend->GetFrame(), false);
     } else {
         sc = UpdatePos(m_backend->GetFrame(), true);
-        m_backend->ControlerShowMtcComplete(0);
+        m_controller->ControlerShowMtcComplete(0, m_backend->GetMidiMtc()->diggit);
     }
     if (sc) {
-        m_backend->ControllerShowLevel(m_project->GetTrackSelected()->GetPlayhead()->val.f);
+        m_controller->ControllerShowLevel(m_project->GetTrackSelected()->GetPlayhead()->val.f);
     }    
     OnLocate(partial);
 }
@@ -633,6 +643,7 @@ bool OEngine::PlayTrackEntry(IOTrackStore* trackstore, track_entry* entry) {
 void OEngine::EnginePlay(bool mmc) {
     m_playing = true;
     m_backend->Play(mmc);
+    m_controller->ControllerShowPlayState(E_TRANSPORT_STATE::PLAY);
     m_project->SetPlaying(m_playing);
     OnPlay();
 }
@@ -640,13 +651,14 @@ void OEngine::EnginePlay(bool mmc) {
 void OEngine::EngineStop(bool mmc) {
     m_playing = false;
     m_backend->Stop(mmc);
+    m_controller->ControllerShowPlayState(E_TRANSPORT_STATE::STOP);
     m_project->SetPlaying(m_playing); 
     m_project->StopRecord();
    
-    if (m_project->GetTrackSelected()) m_backend->ControllerShowRec(false);
+    if (m_project->GetTrackSelected()) m_controller->ControllerShowRec(false);
     if (m_cycle) {
         m_cycle = false;
-        m_backend->ControllerShowCycle(false);
+        m_controller->ControllerShowCycle(false);
     }
     OnStop();
 }
@@ -667,18 +679,18 @@ void OEngine::EngineTeach(bool pressed) {
     if (!m_project->GetTeachActive()) {
         m_project->StopRecord();
     }
-    m_backend->ControllerShowTeach(m_project->GetTeachActive());
+    m_controller->ControllerShowTeach(m_project->GetTeachActive());
     OnTeach(m_project->GetLockTeach());
 }
 
 void OEngine::EngineTeachMode() {
     m_project->ToggleLockTeach();
-    m_backend->ControllerShowTeachMode(m_project->GetLockTeach());
+    m_controller->ControllerShowTeachMode(m_project->GetLockTeach());
     if (!m_project->GetLockTeach()) {
         EngineTeach(true);
         m_project->SetTeachActive(false);
         m_project->StopRecord();
-        m_backend->ControllerShowTeach(m_project->GetLockTeach());
+        m_controller->ControllerShowTeach(m_project->GetLockTeach());
     }    
 }
 
@@ -698,7 +710,7 @@ void OEngine::EngineHome() {
         range->m_dirty = true;    
         m_daw->SetRange(range->m_loopstart, range->m_loopend);          
         m_marker = false;
-        m_backend->ControllerShowMarker(0);
+        m_controller->ControllerShowMarker(0);
         OnMarkerStart();
     }
 }
@@ -717,7 +729,7 @@ void OEngine::EngineEnd() {
         range->m_dirty = true;    
         m_daw->SetRange(range->m_loopstart, range->m_loopend);              
         m_marker = false;
-        m_backend->ControllerShowMarker(0);
+        m_controller->ControllerShowMarker(0);
         OnMarkerEnd();
     }
 }
@@ -734,13 +746,13 @@ void OEngine::EngineSelectPrevTrack() {
 
 void OEngine::EngineToggleMaster() {
     m_master =  !m_master;
-    m_backend->ControllerShowMaster(m_master);
+    m_controller->ControllerShowMaster(m_master);
 }
 
 void OEngine::EngineToggleMute() {
     m_forceUpdate = m_mute;
     m_mute = !m_mute;
-    m_backend->ControllerShowMute(m_mute ? 2 : 0);
+    m_controller->ControllerShowMute(m_mute ? 2 : 0);
 }
 
 void OEngine::EngineToggleTrackMute() {
@@ -751,7 +763,7 @@ void OEngine::EngineToggleTrackMute() {
 
     bool isMuted = m_project->GetTrackSelected()->IsMuted();
     m_project->GetTrackSelected()->SetMuted(!isMuted);
-    m_backend->ControllerShowMute(!isMuted);
+    m_controller->ControllerShowMute(!isMuted);
 }
 
 void OEngine::EngineToggleTrackRecord() {
@@ -760,7 +772,7 @@ void OEngine::EngineToggleTrackRecord() {
     
     bool isRec = m_project->GetTrackSelected()->IsRecording();
     m_project->GetTrackSelected()->SetRecording(!isRec);
-    m_backend->ControllerShowRec(!isRec);
+    m_controller->ControllerShowRec(!isRec);
     OnTrackRec();
 }
 
@@ -776,27 +788,25 @@ void OEngine::EngineFader() {
             pSelectedTrack->SetRecording(true);
         }                    
         IOscMessage* msg = pSelectedTrack->GetMessage();
-        msg->GetVal(0)->SetFloat((float) m_backend->m_fader_val / 127.);
+        msg->GetVal(0)->SetFloat((float) m_controller->GetFaderValue() / 127.);
         if (pSelectedTrack->IsRecording()) {
             m_mixer->SendFloat(msg->GetPath(), msg->GetVal(0)->GetFloat());
             pSelectedTrack->ProcessMsg(msg, m_backend->GetFrame());
         }
-        m_backend->ControllerShowLevel(msg->GetVal(0)->GetFloat());
+        m_controller->ControllerShowLevel(msg->GetVal(0)->GetFloat());
         if (!m_project->GetPlaying())
             OnTrackUpdate(pSelectedTrack);
     }
 }
 
 void OEngine::EngineDropMode() {
-    if (m_project->GetTrackSelected()) {
-        m_backend->m_drop_mode = !m_backend->m_drop_mode;
-        m_backend->ControllerShowDrop(m_backend->m_drop_mode);
-    }    
+    m_controller->SetDropMode(!m_controller->GetDropMode());
+    m_controller->ControllerShowDrop(m_controller->GetDropMode());
 }
 
 bool OEngine::EngineDropTrack() {
     bool ret = false;
-    if (m_backend->m_drop_mode) {
+    if (m_controller->GetDropMode()) {
         IOTrackStore* sts = m_project->GetTrackSelected();
         if (sts != nullptr) {
             UnselectTrack();
@@ -809,7 +819,7 @@ bool OEngine::EngineDropTrack() {
 }
 
 void OEngine::EngineWheelLeft() {
-    if (m_backend->GetScrub()) {
+    if (m_controller->GetScrub()) {
         EngineZoomOut();
     }
     else if (m_project->GetWheelMode()) {
@@ -825,7 +835,7 @@ void OEngine::EngineWheelLeft() {
 }
 
 void OEngine::EngineWheelRight() {
-    if (m_backend->GetScrub()) {
+    if (m_controller->GetScrub()) {
         EngineZoomIn();
     }
     else if (m_project->GetWheelMode()) {
@@ -841,17 +851,17 @@ void OEngine::EngineWheelRight() {
 
 void OEngine::EngineStepMode() {
     m_project->ToggleStepMode();
-    m_backend->ControllerShowStepMode(m_project->GetStepMode());
+    m_controller->ControllerShowStepMode(m_project->GetStepMode());
 }
 
 void OEngine::EngineWheelMode() {
     m_project->ToggleWheelMode();
-    m_backend->ControllerShowWheelMode(m_project->GetWheelMode());
+    m_controller->ControllerShowWheelMode(m_project->GetWheelMode());
 }
 
 void OEngine::EngineCycle() {
     m_cycle = !m_cycle;
-    m_backend->ControllerShowCycle(m_cycle);
+    m_controller->ControllerShowCycle(m_cycle);
     if (!m_cycle) {
         EngineStop(true);
     }
@@ -874,7 +884,7 @@ void OEngine::EngineMarker(bool val) {
     else if (!m_marker && val) {
         m_marker = true;
     }
-    m_backend->ControllerShowMarker(m_marker ? 2 : 0);
+    m_controller->ControllerShowMarker(m_marker ? 2 : 0);
 }
 
 void OEngine::EngineCenterThin() {
@@ -936,7 +946,7 @@ void OEngine::EngineRangeF4() {
             return;
         }
         m_rangeSelectionDeadline = now + std::chrono::seconds(2);
-        m_backend->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
+        m_controller->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
         m_rangeDisplayDeadline = *m_rangeSelectionDeadline;
         PublishRangeDialogUpdate(true, true);
         return;
@@ -956,7 +966,7 @@ void OEngine::ApplyRangeSelection(time_range* selected, bool showDialog, bool re
     activeRange->m_loopend = selected->m_end;
     activeRange->m_dirty = true;
     m_daw->SetRange(selected->m_start, selected->m_end);
-    m_backend->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
+    m_controller->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
     m_rangeDisplayDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
     PublishRangeDialogUpdate(showDialog, resetTimeout);
 }
@@ -964,6 +974,9 @@ void OEngine::ApplyRangeSelection(time_range* selected, bool showDialog, bool re
 void OEngine::EngineRangeDelete() {
     if (m_project->RemoveSelectedRange()) {
         PublishRangeDialogUpdate(false, false);
+    }
+    if (m_controller->GetDropMode()) {
+        EngineDropMode();
     }
 }
 
@@ -984,9 +997,9 @@ void OEngine::UpdateRangeDisplay() {
     m_rangeDisplayDeadline.reset();
     IOTrackStore* selectedTrack = m_project->GetTrackSelected();
     if (selectedTrack) {
-        m_backend->ControllerShowLCDName(selectedTrack->GetName(), selectedTrack->GetColor_index());
+        m_controller->ControllerShowLCDName(selectedTrack->GetName(), selectedTrack->GetColor_index());
     } else {
-        m_backend->ControllerShowLCDName("", 0);
+        m_controller->ControllerShowLCDName("", 0);
     }
 }
 

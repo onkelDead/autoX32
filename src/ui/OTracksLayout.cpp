@@ -85,14 +85,14 @@ void OTracksLayout::RemoveAllTackViews() {
 }
 
 void OTracksLayout::RemoveTrackView(std::string path) {
-    int index = 0;
-    for (OTrackView* list : m_tracklist) { 
-        if (list->GetPath() == path) {
-            remove (*list);
-            m_tracklist.erase(m_tracklist.begin() + index);
-            delete list;
+    for (auto it = m_tracklist.begin(); it != m_tracklist.end(); ++it) {
+        OTrackView* view = *it;
+        if (view->GetPath() == path) {
+            remove(*view);
+            m_tracklist.erase(it);
+            delete view;
+            break;
         }
-        index++;
     }
 }
 

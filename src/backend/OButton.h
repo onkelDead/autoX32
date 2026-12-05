@@ -5,7 +5,7 @@
 #include <inttypes.h>
 #include "OTypes.h"
 #include "IOControl.h"
-#include "IOBackend.h"
+#include "IOController.h"
 
 
 class OButton : public IOControl {
@@ -27,12 +27,12 @@ public:
         m_raw_buf.len = 3;
     }
         
-    void Process(uint8_t *val, IOBackend* backend);
-    void Show(uint8_t val, IOBackend* backend);
+    void Process(uint8_t *val, IOController* controller);
+    void Show(uint8_t val, IOController* controller);
 
-    void LedOn(IOBackend* backend);
-    void LedOff(IOBackend* backend);
-    void LedBlink(IOBackend* backend);
+    void LedOn(IOController* controller);
+    void LedOff(IOController* controller);
+    void LedBlink(IOController* controller);
 
 protected:
     JACK_EVENT m_short_event;

@@ -23,11 +23,11 @@ is no selected track.
 | **F6** | Short press saves the project. Hold for more than one second to request shutdown; service mode then stops and saves. |
 | **BPM/Time** | Toggles the controller's BPM/time display mode. |
 | **Master** | Toggles the Master indicator. No additional master-channel action is currently implemented. |
-| **Select** | Clears the current track selection. |
+| **Select** | Clears the current track selection. In Drop mode, deletes the selected track instead. |
 | **Mute** | With a track selected, toggles that track's mute state. With no track selected, toggles mute for automation playback. |
 | **Rec** | Toggles recording for the selected track. |
 | **Click** | Adds an automation point to the selected track at its current playhead position; it does not toggle a metronome. |
-| **Drop** | With a track selected, toggles track-deletion mode. When armed, press the encoder knob to delete the selected track immediately. Press Drop again to disarm. |
+| **Drop** | Toggles the shared delete mode, even with no track selected. While active, press Select or the encoder knob to delete the selected track, or press F4 to delete the selected stored range. A successful deletion exits the mode. Press Drop again to exit without deleting. |
 | **Encoder knob press** | Normally has no action. In Drop mode, deletes the selected track. |
 
 ## Navigation and fader controls
@@ -50,7 +50,7 @@ is no selected track.
 - **Another short tap within two seconds:** Selects the next stored range and applies its loop boundaries. It does not seek the playhead or stop playback. Each tap restarts the two-second window.
 - **After the window expires:** The next short tap displays the current range again and starts a new window instead of advancing.
 - **Hold for more than one second:** Stores the current loop range with an automatically assigned ID. A duplicate range is ignored.
-- **Hold Drop, then short-tap F4:** Deletes the currently selected stored range without confirmation.
+- **Drop mode:** A short press or long press deletes the currently selected stored range without confirmation, then exits Drop mode.
 
 Open the range dialog with the toolbar's time icon or **Ctrl+R**. The dialog follows the current selection and normally closes two seconds after the last F4 tap. Use the keyboard **Up/Down** arrows to select another range; navigating this way keeps the dialog open. While the dialog is visible, press **F2** on the keyboard to rename the selected range inline; **Enter** commits and **Escape** cancels. Renaming also keeps the dialog open.
 
@@ -63,4 +63,4 @@ playhead or stopping playback.
 
 - In default jog mode, F2's three step sizes are approximately 15 seconds, 1 second, and one 30-fps frame.
 - Wheel zoom mode (Center) takes precedence over the step size. Holding Scrub also switches the jog wheel to zoom behavior.
-- Drop mode is only armed when a track is selected. Clearing the selection also disarms it.
+- Drop mode can be armed with or without a track selected. Clearing the selection disarms it; F4 deletes the selected stored range, while the encoder knob deletes the selected track.
