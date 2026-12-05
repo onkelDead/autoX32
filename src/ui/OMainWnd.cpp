@@ -15,6 +15,7 @@
  */
 
 #include <iostream>
+#include <utility>
 #include <gtkmm.h>
 
 #include <giomm/simpleactiongroup.h>
@@ -42,6 +43,20 @@ OMainWnd::OMainWnd() : Gtk::Window() {
     this->add_events(Gdk::KEY_RELEASE_MASK);
 
     create_about_dlg();
+
+    m_rangeDialog = std::make_unique<ODlgRanges>(*this);
+    m_rangeDialog->signal_range_selected().connect([this](int start, int end) {
+        RequestRangeSelection(start, end);
+    });
+    m_rangeDialog->signal_range_renamed().connect([this](int start, int end, std::string id) {
+        RequestRangeRename(start, end, std::move(id));
+    });
+    m_rangeDialog->signal_range_deleted().connect([this](int start, int end) {
+        RequestRangeDelete(start, end);
+    });
+    m_rangeDialog->signal_sort_requested().connect([this]() {
+        RequestRangeSort();
+    });
 
     m_OverViewDispatcher.connect(sigc::mem_fun(*this, &OMainWnd::OnOverViewEvent));
 
@@ -222,6 +237,7 @@ void OMainWnd::OnProjectLoad() {
 }
 
 void OMainWnd::CloseProject() {
+    PublishUiEvent(E_OPERATION::close_range_dialog, nullptr);
     m_trackslayout.RemoveAllTackViews();
 
     m_project->Close();

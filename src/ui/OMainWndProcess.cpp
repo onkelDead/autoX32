@@ -158,6 +158,18 @@ void OMainWnd::OnUIOperation() {
             case E_OPERATION::zoom_right:
                 m_timeview->ZoomRight();
                 break;
+            case E_OPERATION::update_range_dialog:
+            {
+                std::unique_ptr<range_dialog_update> update(
+                    static_cast<range_dialog_update*>(op->context));
+                m_rangeDialog->Update(*update);
+                delete op;
+                break;
+            }
+            case E_OPERATION::close_range_dialog:
+                m_rangeDialog->CloseDialog();
+                delete op;
+                break;
             default:
                 std::cerr << "uncaught UI event " << op->event << std::endl;
                 break;

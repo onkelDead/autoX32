@@ -18,8 +18,11 @@
 #include <unistd.h>
 #include <thread>
 #include <mutex>
+#include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <string.h>
+#include <vector>
 #include "OscMessage.h"
 #include "OscCache.h"
 
@@ -355,10 +358,19 @@ bool OscCache::NewMessage(IOscMessage* msg) {
     using std::chrono::microseconds;
     auto t1 = high_resolution_clock::now();
 #endif        
-    IOscMessage* new_msg = AddCacheMessage(msg->GetPath().c_str(), msg->GetTypes());
-
-    new_msg->SetVal(msg->GetVal(0));
-    m_cache[msg->GetPath()] = new_msg;
+    IOscMessage* new_msg;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        auto it = m_cache.find(msg->GetPath());
+        if (it == m_cache.end()) {
+            new_msg = new OscMessage(msg->GetPath(), msg->GetTypes());
+            m_cache.emplace(msg->GetPath(), new_msg);
+        } else {
+            new_msg = it->second;
+        }
+        new_msg->SetVal(msg->GetVal(0));
+    }
+    NotifyReadPath(msg->GetPath());
     m_callback_handler->NewMessageCallback(new_msg);
 #ifdef CACHE_MEASURE_ELPASE        
     auto t2 = high_resolution_clock::now();
@@ -369,37 +381,70 @@ bool OscCache::NewMessage(IOscMessage* msg) {
 
 }
 
-bool OscCache::ProcessMessage(IOscMessage* msg) {
-
-    m_callback_handler->UpdateMessageCallback(msg);
+bool OscCache::ProcessMessage(const char* path, lo_message msg) {
+    IOscMessage* cached_msg;
+    lo_arg** argv = lo_message_get_argv(msg);
+    const int argc = lo_message_get_argc(msg);
+    const char* types = lo_message_get_types(msg);
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        auto it = m_cache.find(path);
+        if (it == m_cache.end()) {
+            return false;
+        }
+        cached_msg = it->second;
+        const char* cached_types = cached_msg->GetTypes();
+        for (int i = 0; i < argc && cached_types[i] && types[i]; ++i) {
+            switch (cached_types[i]) {
+                case 'f':
+                    cached_msg->GetVal(i)->SetFloat(argv[i]->f);
+                    break;
+                case 's':
+                    cached_msg->GetVal(i)->SetString(&argv[i]->s);
+                    break;
+                case 'i':
+                    cached_msg->GetVal(i)->SetInteger(argv[i]->i32);
+                    break;
+            }
+        }
+        m_pending_reads.erase(path);
+    }
+    m_read_all_cv.notify_all();
+    m_callback_handler->UpdateMessageCallback(cached_msg);
     return true;
 }
 
 bool OscCache::GetCachedValue(std::string path, float* result) {
-    if (!m_cache.contains(path)) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_cache.find(path);
+    if (it == m_cache.end()) {
         return false;
     } else {
-        IOscMessage* m = m_cache[path];
+        IOscMessage* m = it->second;
         *result = m->GetVal(0)->GetFloat();
         return true;
     }
 }
 
 bool OscCache::GetCachedValue(std::string path, int* result) {
-    if (!m_cache.contains(path)) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_cache.find(path);
+    if (it == m_cache.end()) {
         return false;
     } else {
-        IOscMessage* m = m_cache[path];
+        IOscMessage* m = it->second;
         *result = m->GetVal(0)->GetInteger();
         return true;
     }
 }
 
 bool OscCache::GetCachedValue(std::string path, std::string* result) {
-    if (!m_cache.contains(path)) {
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_cache.find(path);
+    if (it == m_cache.end()) {
         return false;
     } else {
-        IOscMessage* m = m_cache[path];
+        IOscMessage* m = it->second;
         *result = m->GetVal(0)->GetString();
         return true;
     }
@@ -411,10 +456,14 @@ IOscMessage* OscCache::AddCacheMessage(std::string path, const char* types) {
 }
 
 IOscMessage* OscCache::AddCacheMessage(std::string path, const char* types, const char* value) {
-    
-    IOscMessage* msg = GetCachedMsg(path);
-    if (msg == nullptr) {
-        msg = AddCacheMessage(path, types);
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_cache.find(path);
+    IOscMessage* msg;
+    if (it == m_cache.end()) {
+        msg = new OscMessage(path, types);
+        m_cache.emplace(path, msg);
+    } else {
+        msg = it->second;
     }
     switch(msg->GetTypes()[0]) {
         case 's':
@@ -432,16 +481,16 @@ IOscMessage* OscCache::AddCacheMessage(std::string path, const char* types, cons
 
 void OscCache::ReleaseCacheMessage(std::string path) {
     std::lock_guard<std::mutex> lock(m_mutex);
-    IOscMessage* msg = m_cache[path];
-    if (msg) {
-        msg->SetTrackstore(nullptr);
+    auto it = m_cache.find(path);
+    if (it != m_cache.end()) {
+        it->second->SetTrackstore(nullptr);
     }
 }
 
 IOscMessage* OscCache::GetCachedMsg(std::string path) {
-    if (m_cache.contains(path))
-        return m_cache[path];
-    return nullptr;
+    std::lock_guard<std::mutex> lock(m_mutex);
+    auto it = m_cache.find(path);
+    return it == m_cache.end() ? nullptr : it->second;
 }
 
 void OscCache::Save(std::string location) {
@@ -527,7 +576,34 @@ void OscCache::Load(std::string location) {
    
 }
 
-void OscCache::ReadAllFromMixer(IOMixer* x32) {
+void OscCache::NotifyReadPath(const std::string& path) {
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_read_all_active) {
+            m_pending_reads.erase(path);
+        }
+    }
+    m_read_all_cv.notify_all();
+}
+
+void OscCache::CancelReadAll() {
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_read_all_active) {
+            m_read_all_cancelled = true;
+        }
+    }
+    m_read_all_cv.notify_all();
+}
+
+bool OscCache::ReadAllFromMixer(IOMixer* x32, std::chrono::milliseconds timeout, size_t batch_size) {
+    if (batch_size == 0 || timeout.count() < 0) {
+        return false;
+    }
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
+    std::vector<std::string> paths;
+    paths.reserve(6000);
+
     for (int o = 0; o < objs.count; o++) {
         for (int i = 0; i < objs.objs[o].count; i++) {
             for (int j = 0; j < objs.objs[o].funcs.count; j++) {
@@ -544,19 +620,86 @@ void OscCache::ReadAllFromMixer(IOMixer* x32) {
                             sprintf(cmd, "%s/%02d%s", objs.objs[o].name, i + 1, objs.objs[o].funcs.funcs[j]->func1[k]);
                             break;
                     }
-                    x32->Send(cmd);
-                    if (!x32->IsConnected()) {
-                        std::cerr << "OscCache::ReadAllFromMixer failed." << std::endl;
-                        return;
-                    }
-                    while (x32->GetCachedMessage(cmd) == nullptr) {
-                        usleep(100);
-                    }
+                    paths.emplace_back(cmd);
                 }
             }
         }
     }
-    std::cout << "Cache loaded with " << m_cache.size() << " elements." << std::endl;
+
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_read_all_active) {
+            std::cerr << "OscCache::ReadAllFromMixer is already running." << std::endl;
+            return false;
+        }
+        m_read_all_active = true;
+        m_read_all_cancelled = false;
+    }
+
+    auto finish = [this](bool result) {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_pending_reads.clear();
+        m_read_all_cancelled = false;
+        m_read_all_active = false;
+        return result;
+    };
+
+    auto fail = [this, &finish](const char* reason) {
+        std::vector<std::string> missing;
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            missing.assign(m_pending_reads.begin(), m_pending_reads.end());
+        }
+        std::cerr << "OscCache::ReadAllFromMixer " << reason << "; "
+                  << missing.size() << " replies still missing." << std::endl;
+        for (size_t i = 0; i < std::min<size_t>(missing.size(), 10); ++i) {
+            std::cerr << "  " << missing[i] << std::endl;
+        }
+        if (missing.size() > 10) {
+            std::cerr << "  ..." << std::endl;
+        }
+        return finish(false);
+    };
+
+    for (size_t first = 0; first < paths.size(); first += batch_size) {
+        const size_t last = std::min(first + batch_size, paths.size());
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_pending_reads.clear();
+            for (size_t i = first; i < last; ++i) {
+                if (m_cache.find(paths[i]) == m_cache.end()) {
+                    m_pending_reads.insert(paths[i]);
+                }
+            }
+        }
+
+        for (size_t i = first; i < last; ++i) {
+            if (!x32->IsConnected()) {
+                return fail("aborted because the mixer disconnected");
+            }
+            x32->Send(paths[i]);
+            if (!x32->IsConnected()) {
+                return fail("send failed or mixer disconnected");
+            }
+        }
+
+        std::unique_lock<std::mutex> lock(m_mutex);
+        const bool completed = m_read_all_cv.wait_until(lock, deadline, [this, x32] {
+            return m_pending_reads.empty() || m_read_all_cancelled || !x32->IsConnected();
+        });
+        const bool cancelled = m_read_all_cancelled || !x32->IsConnected();
+        lock.unlock();
+
+        if (cancelled) {
+            return fail("aborted because the mixer disconnected");
+        }
+        if (!completed) {
+            return fail("timed out");
+        }
+    }
+
+    std::cout << "Cache loaded with " << GetCacheSize() << " elements." << std::endl;
+    return finish(true);
 }
 
 void OscCache::WriteAllToMixer(IOMixer* x32) {

@@ -28,6 +28,7 @@
 
 #include <thread>
 #include <mutex>
+#include <atomic>
 
 #include "IOMixer.h"
 #include "IOCacheCallbackHandler.h"
@@ -89,8 +90,8 @@ public:
         m_MessageHandler = MessageHandler;
     }
     
-    void ReadAll() {
-        m_cache.ReadAllFromMixer(this);
+    bool ReadAll() {
+        return m_cache.ReadAllFromMixer(this);
     }
     
     void WriteAll() {
@@ -104,6 +105,7 @@ public:
 private:
 
     void do_work(IOMixer*);
+    void MarkDisconnected();
 
     lo_message msg_float;
     lo_message msg_int;
@@ -120,7 +122,8 @@ private:
 
     char m_out_buffer[X32_BUFFER_MAX];
     size_t m_out_length = 0;
-    int m_IsConnected = 0;
+    std::atomic<int> m_IsConnected = 0;
+    std::mutex m_send_mutex;
 
     std::thread* m_WorkerThread = nullptr;
 

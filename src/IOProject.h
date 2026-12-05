@@ -18,6 +18,9 @@
 #define IPROJECT_H
 
 #include <map>
+#include <cstddef>
+#include <optional>
+#include <vector>
 #include "IOMixer.h"
 #include "IOTrackStore.h"
 
@@ -55,6 +58,15 @@ public:
     virtual daw_range* GetTimeRange() = 0;
     virtual int GetLoopStart() = 0;
     virtual int GetLoopEnd() = 0;
+    virtual bool AddRange(int start, int end) = 0;
+    virtual std::vector<time_range>& GetRanges() = 0;
+    virtual time_range* GetNextRange() = 0;
+    virtual time_range* SelectRange(size_t index) = 0;
+    virtual std::optional<size_t> GetSelectedRangeIndex() const = 0;
+    virtual bool SortRangesByStart() = 0;
+    virtual bool SetRangeId(size_t index, const std::string& id) = 0;
+    virtual bool RemoveRange(size_t index) = 0;
+    virtual bool RemoveSelectedRange() = 0;
     virtual daw_time* GetDawTime() = 0;
     virtual void SetMaxFrames(int max_frames) = 0;
     virtual void SetBitRate(int) = 0;

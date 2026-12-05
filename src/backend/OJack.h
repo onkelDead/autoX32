@@ -135,6 +135,10 @@ private:
     //OJack(OConfig* config);
 
     bool m_loop_state = false;
+    bool m_drop_button_down = false;
+    bool m_drop_range_chord = false;
+    bool m_f4_button_down = false;
+    bool m_f4_started_while_drop_down = false;
 
     OMidiMtc m_midi_mtc;
 

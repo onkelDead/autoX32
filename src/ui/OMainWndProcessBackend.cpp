@@ -88,5 +88,9 @@ void OMainWnd::OnZoomRight() {
     PublishUiEvent(E_OPERATION::zoom_right, NULL);
 }
 
+void OMainWnd::OnRangeDialogUpdate(const range_dialog_update& update) {
+    PublishUiEvent(E_OPERATION::update_range_dialog, new range_dialog_update(update));
+}
+
 
 

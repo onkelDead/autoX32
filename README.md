@@ -7,6 +7,9 @@ Features:
 - Playback automation time synchronously.
 - Capable to communication with Ardour based on Jack on ALSA Seq.
 - Detect current Ardour session to store automation beside Audio data.
+
+See [CONTROLLER.md](CONTROLLER.md) for the controller button and control reference.
+The [German version](CONTROLLER.de.md) is also available.
    
 
 ![screenshot.png](/screenshot.png?raw=true)

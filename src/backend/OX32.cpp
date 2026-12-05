@@ -30,9 +30,7 @@ OX32::OX32() {
 }
 
 OX32::~OX32() {
-    
-    if (IsConnected())
-        Disconnect();
+    Disconnect();
 
     lo_message_free(msg_float);
     lo_message_free(msg_int);
@@ -122,24 +120,32 @@ int OX32::Connect(std::string host) {
 }
 
 void OX32::OnTimer(void*) {
+    std::lock_guard<std::mutex> lock(m_send_mutex);
     lo_message msg = lo_message_new();
     lo_message_serialise(msg, "/xremote", m_out_buffer, &m_out_length);
     if (sendto(m_X32_socket_fd, m_out_buffer, m_out_length, 0, m_SocketPtr, sizeof (m_Socket)) < 0) {
         printf("send data to X32 failed");
-        m_IsConnected = 0;
+        MarkDisconnected();
     }
     lo_message_free(msg);
 }
 
 int OX32::Disconnect() {
-
-    if (m_IsConnected) {
+    MarkDisconnected();
+    if (m_timer.isRunning()) {
         m_timer.stop();
-        m_IsConnected = 0;
+    }
+    if (m_WorkerThread) {
         m_WorkerThread->join();
         delete m_WorkerThread;
+        m_WorkerThread = nullptr;
     }
     return 0;
+}
+
+void OX32::MarkDisconnected() {
+    m_IsConnected = 0;
+    m_cache.CancelReadAll();
 }
 
 void OX32::do_work(IOMixer *caller) {
@@ -158,6 +164,11 @@ void OX32::do_work(IOMixer *caller) {
             p_status = select(m_X32_socket_fd + 1, &m_in_fd, NULL, NULL,
                     &timeout);
         } while (0);
+
+        if (p_status < 0) {
+            MarkDisconnected();
+            break;
+        }
 
         if (p_status > 0) {
             if ((m_in_length = recvfrom(m_X32_socket_fd, m_in_buffer,
@@ -183,47 +194,51 @@ void OX32::SetMsg_callback(MessageCallback msg_callback, void* userPtr) {
 }
 
 int OX32::IsConnected() {
-    return m_IsConnected;
+    return m_IsConnected.load();
 }
 
 void OX32::SendFloat(std::string path, float val) {
+    std::lock_guard<std::mutex> lock(m_send_mutex);
     lo_arg** arg = lo_message_get_argv(msg_float);
     arg[0]->f = val;
     lo_message_serialise(msg_float, path.data(), m_out_buffer, &m_out_length);
     if (sendto(m_X32_socket_fd, m_out_buffer, m_out_length, 0, m_SocketPtr, sizeof (m_Socket)) < 0) { 
         std::cerr << "OX32::Send: couldn't send float to X32." << std::endl;
-        m_IsConnected = 0;
+        MarkDisconnected();
     }
 }
 
 void OX32::SendInt(std::string path, int val) {
+    std::lock_guard<std::mutex> lock(m_send_mutex);
     lo_arg** arg = lo_message_get_argv(msg_int);
     arg[0]->i32 = val;
     lo_message_serialise(msg_int, path.data(), m_out_buffer, &m_out_length);
     if (sendto(m_X32_socket_fd, m_out_buffer, m_out_length, 0, m_SocketPtr, sizeof (m_Socket)) < 0) {
         std::cerr << "OX32::Send: couldn't send int to X32." << std::endl;
-        m_IsConnected = 0;
+        MarkDisconnected();
     }
 }
 
 void OX32::SendString(std::string path, std::string val) {
+    std::lock_guard<std::mutex> lock(m_send_mutex);
     lo_message msg = lo_message_new();
     lo_message_add_string(msg, val.data());
     lo_message_serialise(msg, path.data(), m_out_buffer, &m_out_length);
     if (sendto(m_X32_socket_fd, m_out_buffer, m_out_length, 0, m_SocketPtr, sizeof (m_Socket)) < 0) {
         std::cerr << "OX32::Send: couldn't send string to X32." << std::endl;
-        m_IsConnected = 0;
+        MarkDisconnected();
     }
     lo_message_free(msg);    
 }
 
 
 void OX32::Send(std::string path) {
+    std::lock_guard<std::mutex> lock(m_send_mutex);
     lo_message msg = lo_message_new();
     lo_message_serialise(msg, path.data(), m_out_buffer, &m_out_length);
     if (sendto(m_X32_socket_fd, m_out_buffer, m_out_length, 0, m_SocketPtr, sizeof (m_Socket)) < 0) {
         std::cerr << "OX32::Send: coundn't send data to X32." << std::endl;
-        m_IsConnected = 0;
+        MarkDisconnected();
     }
     lo_message_free(msg);
 }
@@ -259,21 +274,7 @@ void OX32::FrameCallback(char* entry, size_t len) {
     int i = 0;
     IOscMessage* cached = m_cache.GetCachedMsg(entry);
     if (cached) {
-        while(char c = cached->GetTypes()[i]) {
-            switch(c) {
-                case 'f':
-                    cached->GetVal(i)->SetFloat(argv[i]->f);
-                    break;
-                case 's':
-                    cached->GetVal(i)->SetString(&argv[i]->s);
-                    break;
-                case 'i':
-                    cached->GetVal(i)->SetInteger(argv[i]->i32);
-                    break;
-            }
-            i++;
-        }
-        m_cache.ProcessMessage(cached);
+        m_cache.ProcessMessage(entry, msg);
         lo_message_free(msg);    
         return;
     }

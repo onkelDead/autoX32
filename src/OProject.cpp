@@ -14,6 +14,7 @@
   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <string.h>
@@ -42,6 +43,7 @@ bool OProject::GetDirty() {
     bool dirty = true; //m_dirty;
 
     dirty |= m_daw_range.m_dirty;
+    dirty |= m_ranges_dirty;
     for (std::map<std::string, IOTrackStore*>::iterator it = m_tracks.begin(); it != m_tracks.end(); ++it) {
         dirty |= it->second->IsDirty();
     }
@@ -83,6 +85,7 @@ int OProject::Load(std::string location) {
     xmlXPathObjectPtr result;
     xmlNodeSetPtr nodeset;
 
+    LoadRanges(location);
     LoadCache(location);
     
     doc = xmlParseFile(projectFile.data());
@@ -204,6 +207,7 @@ void OProject::Save(std::string location) {
     xmlTextWriterEndElement(writer);
     xmlTextWriterEndDocument(writer);
     xmlFreeTextWriter(writer);
+    SaveRanges(location);
     m_dirty = false;
 }
 
@@ -213,11 +217,125 @@ void OProject::Close() {
     }
 
     m_tracks.clear();
+    m_ranges.clear();
+    m_selectedRangeIndex.reset();
+    m_ranges_dirty = false;
     m_daw_range.m_dirty = false;
 }
 
 daw_range* OProject::GetTimeRange() {
     return &m_daw_range;
+}
+
+bool OProject::AddRange(int start, int end) {
+    for (const time_range& range : m_ranges) {
+        if (range.m_start == start && range.m_end == end) {
+            return false;
+        }
+    }
+
+    int index = 1;
+    while (true) {
+        std::string id = "Range " + std::to_string(index);
+        bool used = false;
+        for (const time_range& range : m_ranges) {
+            if (range.m_id == id) {
+                used = true;
+                break;
+            }
+        }
+        if (!used) {
+            m_ranges.push_back({start, end, id});
+            m_ranges_dirty = true;
+            return true;
+        }
+        ++index;
+    }
+}
+
+std::vector<time_range>& OProject::GetRanges() {
+    return m_ranges;
+}
+
+time_range* OProject::GetNextRange() {
+    if (m_ranges.empty()) {
+        m_selectedRangeIndex.reset();
+        return nullptr;
+    }
+
+    if (!m_selectedRangeIndex || *m_selectedRangeIndex >= m_ranges.size()) {
+        m_selectedRangeIndex = 0;
+    } else {
+        *m_selectedRangeIndex = (*m_selectedRangeIndex + 1) % m_ranges.size();
+    }
+    return &m_ranges[*m_selectedRangeIndex];
+}
+
+time_range* OProject::SelectRange(size_t index) {
+    if (index >= m_ranges.size()) {
+        return nullptr;
+    }
+    m_selectedRangeIndex = index;
+    return &m_ranges[index];
+}
+
+std::optional<size_t> OProject::GetSelectedRangeIndex() const {
+    return m_selectedRangeIndex;
+}
+
+bool OProject::SortRangesByStart() {
+    const auto byStart = [](const time_range& left, const time_range& right) {
+        return left.m_start < right.m_start;
+    };
+    if (std::is_sorted(m_ranges.begin(), m_ranges.end(), byStart)) {
+        return false;
+    }
+
+    std::optional<time_range> selectedRange;
+    if (m_selectedRangeIndex && *m_selectedRangeIndex < m_ranges.size()) {
+        selectedRange = m_ranges[*m_selectedRangeIndex];
+    } else {
+        m_selectedRangeIndex.reset();
+    }
+
+    std::stable_sort(m_ranges.begin(), m_ranges.end(), byStart);
+    if (selectedRange) {
+        const auto selected = std::find_if(m_ranges.begin(), m_ranges.end(),
+            [&selectedRange](const time_range& range) {
+                return range.m_start == selectedRange->m_start &&
+                    range.m_end == selectedRange->m_end &&
+                    range.m_id == selectedRange->m_id;
+            });
+        m_selectedRangeIndex = static_cast<size_t>(std::distance(m_ranges.begin(), selected));
+    }
+    m_ranges_dirty = true;
+    return true;
+}
+
+bool OProject::SetRangeId(size_t index, const std::string& id) {
+    if (index >= m_ranges.size()) {
+        return false;
+    }
+    m_ranges[index].m_id = id;
+    m_ranges_dirty = true;
+    return true;
+}
+
+bool OProject::RemoveRange(size_t index) {
+    if (index >= m_ranges.size()) {
+        return false;
+    }
+    m_ranges.erase(m_ranges.begin() + index);
+    m_selectedRangeIndex.reset();
+    m_ranges_dirty = true;
+    return true;
+}
+
+bool OProject::RemoveSelectedRange() {
+    if (!m_selectedRangeIndex) {
+        return false;
+    }
+    return RemoveRange(*m_selectedRangeIndex);
 }
 
 daw_time* OProject::GetDawTime() {
@@ -254,6 +372,69 @@ void OProject::SaveZoom(xmlTextWriterPtr writer) {
 
 void OProject::SaveCache(std::string location) {
     m_mixer->Save(location);
+}
+
+void OProject::SaveRanges(std::string location) {
+    std::string rangesFile = location;
+    rangesFile.append("/ranges.xml");
+
+    xmlTextWriterPtr writer = xmlNewTextWriterFilename(rangesFile.data(), 0);
+    if (!writer) {
+        return;
+    }
+
+    xmlTextWriterStartDocument(writer, NULL, NULL, NULL);
+    xmlTextWriterStartElement(writer, BAD_CAST "ranges");
+    for (const time_range& range : m_ranges) {
+        xmlTextWriterStartElement(writer, BAD_CAST "range");
+        xmlTextWriterWriteFormatAttribute(writer, BAD_CAST "start", "%d", range.m_start);
+        xmlTextWriterWriteFormatAttribute(writer, BAD_CAST "end", "%d", range.m_end);
+        if (!range.m_id.empty()) {
+            xmlTextWriterWriteAttribute(writer, BAD_CAST "id", BAD_CAST range.m_id.data());
+        }
+        xmlTextWriterEndElement(writer);
+    }
+    xmlTextWriterEndElement(writer);
+    xmlTextWriterEndDocument(writer);
+    xmlFreeTextWriter(writer);
+    m_ranges_dirty = false;
+}
+
+void OProject::LoadRanges(std::string location) {
+    m_ranges.clear();
+    m_selectedRangeIndex.reset();
+    m_ranges_dirty = false;
+
+    std::string rangesFile = location;
+    rangesFile.append("/ranges.xml");
+
+    xmlDocPtr doc = xmlParseFile(rangesFile.data());
+    if (!doc) {
+        return;
+    }
+
+    xmlXPathContextPtr context = xmlXPathNewContext(doc);
+    xmlXPathObjectPtr result = xmlXPathEvalExpression(BAD_CAST "//ranges/range", context);
+    if (result && !xmlXPathNodeSetIsEmpty(result->nodesetval)) {
+        xmlNodeSetPtr nodeset = result->nodesetval;
+        for (int i = 0; i < nodeset->nodeNr; ++i) {
+            xmlNodePtr node = nodeset->nodeTab[i];
+            time_range range;
+            range.m_start = GetInteger(node, "start");
+            range.m_end = GetInteger(node, "end");
+            xmlChar* id = xmlGetProp(node, BAD_CAST "id");
+            range.m_id = id ? reinterpret_cast<const char*>(id) : "";
+            if (id) {
+                xmlFree(id);
+            }
+            m_ranges.push_back(range);
+        }
+    }
+    if (result) {
+        xmlXPathFreeObject(result);
+    }
+    xmlXPathFreeContext(context);
+    xmlFreeDoc(doc);
 }
 
 void OProject::SaveTracks(xmlTextWriterPtr writer, std::string location) {

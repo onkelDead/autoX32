@@ -2,6 +2,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(autoX32)
 
+enable_testing()
+
 set (CMAKE_CXX_STANDARD 20)
 
 find_package(PkgConfig)
@@ -64,6 +66,7 @@ add_executable(autoX32
         res/autoX32_css.cpp 
 
         dlg/OTrackDlg.cpp
+        dlg/ODlgRanges.cpp
         dlg/OConnectDlg.cpp
         dlg/ODlgPrefs.cpp
         dlg/ODlgLayout.cpp
@@ -80,3 +83,23 @@ target_link_libraries(autoX32 PUBLIC LibXml2::LibXml2
         ${X11_LINK_LIBRARIES}
         ${CONFIG_LINK_LIBRARIES}
         )
+
+add_executable(test_mixer_cache
+        tests/test_mixer_cache.cpp
+        backend/OscCache.cpp
+        backend/OscMessage.cpp
+        backend/OscValue.cpp)
+
+target_link_libraries(test_mixer_cache PRIVATE LibXml2::LibXml2 ${LO_LINK_LIBRARIES})
+add_test(NAME mixer_cache_startup COMMAND test_mixer_cache)
+
+add_executable(test_project_ranges
+        tests/test_project_ranges.cpp
+        OProject.cpp
+        OTrackStore.cpp
+        backend/OscCache.cpp
+        backend/OscMessage.cpp
+        backend/OscValue.cpp)
+
+target_link_libraries(test_project_ranges PRIVATE LibXml2::LibXml2 ${LO_LINK_LIBRARIES})
+add_test(NAME project_ranges COMMAND test_project_ranges)

@@ -13,7 +13,9 @@
 
 #include <regex>
 
+#include <algorithm>
 #include <string.h>
+#include <utility>
 
 #include "OProject.h"
 #include "OEngine.h"
@@ -135,12 +137,97 @@ void OEngine::StopEngine() {
     while (!m_jackqueue.empty());
     m_jackTimer.stop();    
     m_daw->StopSessionMonitor();
+    m_rangeDisplayDeadline.reset();
     
 }
 
 void OEngine::OnTimer(void* user_data)  {
     OnMixerEvent();
     OnJackEvent();
+    ProcessRangeDialogRequests();
+    UpdateRangeDisplay();
+}
+
+void OEngine::RequestRangeSelection(int start, int end) {
+    std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+    m_rangeDialogRequests.push({RangeDialogRequest::Type::select, start, end, {}});
+}
+
+void OEngine::RequestRangeRename(int start, int end, std::string id) {
+    std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+    m_rangeDialogRequests.push({RangeDialogRequest::Type::rename, start, end, std::move(id)});
+}
+
+void OEngine::RequestRangeDelete(int start, int end) {
+    std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+    m_rangeDialogRequests.push({RangeDialogRequest::Type::remove, start, end, {}});
+}
+
+void OEngine::RequestRangeSort() {
+    std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+    m_rangeDialogRequests.push({RangeDialogRequest::Type::sort, 0, 0, {}});
+}
+
+void OEngine::RequestRangeDialogOpen() {
+    std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+    m_rangeDialogRequests.push({RangeDialogRequest::Type::open, 0, 0, {}});
+}
+
+void OEngine::ProcessRangeDialogRequests() {
+    std::queue<RangeDialogRequest> requests;
+    {
+        std::lock_guard<std::mutex> lock(m_rangeDialogRequestsMutex);
+        requests.swap(m_rangeDialogRequests);
+    }
+
+    while (!requests.empty()) {
+        RangeDialogRequest request = std::move(requests.front());
+        requests.pop();
+
+        if (request.type == RangeDialogRequest::Type::open) {
+            PublishRangeDialogUpdate(true, false);
+            continue;
+        }
+
+        if (request.type == RangeDialogRequest::Type::sort) {
+            if (m_project->SortRangesByStart()) {
+                PublishRangeDialogUpdate(false, false);
+            }
+            continue;
+        }
+
+        const auto& ranges = m_project->GetRanges();
+        const auto range = std::find_if(ranges.begin(), ranges.end(),
+            [&request](const time_range& candidate) {
+                return candidate.m_start == request.start && candidate.m_end == request.end;
+            });
+        if (range == ranges.end()) {
+            std::cerr << "Range dialog request no longer matches a stored range." << std::endl;
+            continue;
+        }
+        const size_t index = static_cast<size_t>(std::distance(ranges.begin(), range));
+
+        if (request.type == RangeDialogRequest::Type::select) {
+            time_range* selected = m_project->SelectRange(index);
+            if (!selected) {
+                std::cerr << "Range dialog selection could not be applied." << std::endl;
+                continue;
+            }
+            ApplyRangeSelection(selected, false, false);
+        } else if (request.type == RangeDialogRequest::Type::rename) {
+            if (!m_project->SetRangeId(index, request.id)) {
+                std::cerr << "Range dialog rename could not be applied." << std::endl;
+                continue;
+            }
+            PublishRangeDialogUpdate(false, false);
+        } else if (request.type == RangeDialogRequest::Type::remove) {
+            if (!m_project->RemoveRange(index)) {
+                std::cerr << "Range dialog delete could not be applied." << std::endl;
+                continue;
+            }
+            PublishRangeDialogUpdate(false, false);
+        }
+    }
 }
 
 void OEngine::OnDawEvent() {
@@ -162,6 +249,7 @@ void OEngine::OnDawEvent() {
                 }
                 break;
             case DAW_PATH::session:
+                m_rangeDisplayDeadline.reset();
                 m_mixer->PauseCallbackHandler(true);
                 std::cout << "OService: Load session " << m_daw->GetProjectFile() << std::endl;
                 
@@ -179,8 +267,11 @@ void OEngine::OnDawEvent() {
                 else {
                     std::cout << "OService: no session " << m_daw->GetProjectFile() <<  ", -> created." << std::endl;
                     //m_daw->SetLocation("/home/onkel");
-                    m_mixer->ReadAll();
-                    m_project->Save();
+                    if (m_mixer->ReadAll()) {
+                        m_project->Save();
+                    } else {
+                        std::cerr << "Mixer cache read failed; project was not saved." << std::endl;
+                    }
                 }
                 m_mixer->PauseCallbackHandler(false);
                 OnProjectLoad();
@@ -216,6 +307,7 @@ void OEngine::OnMixerEvent() {
                         break;
                     case 2:
                     case 3:
+                        m_rangeDisplayDeadline.reset();
                         m_backend->ControllerShowLCDName(trackstore->GetName(), trackstore->GetColor_index());
                         break;
                 }
@@ -381,6 +473,21 @@ void OEngine::OnJackEvent() {
             case CTL_CLICK:
                 EngineClick();
                 break;
+            case CTL_RANGE_STORE:
+                EngineRangeStore();
+                break;
+            case CTL_RANGE_NEXT:
+                EngineRangeNext();
+                break;
+            case CTL_RANGE_PREV:
+                EngineRangePrev();
+                break;
+            case CTL_RANGE_F4:
+                EngineRangeF4();
+                break;
+            case CTL_RANGE_DELETE:
+                EngineRangeDelete();
+                break;
             case CTL_LOOP_START:
                 std::cout << "SetRange start " << m_project->GetTimeRange()->m_loopstart << std::endl;
                 break;
@@ -414,6 +521,7 @@ void OEngine::OnJackEvent() {
 }
 
 void OEngine::SelectTrack(std::string path, bool selected) {
+    m_rangeDisplayDeadline.reset();
     UnselectTrack();
     if (selected) {
         IOTrackStore* sts = m_project->SelectTrack(path);
@@ -442,6 +550,7 @@ void OEngine::SelectTrack(std::string path, bool selected) {
 }
 
 void OEngine::UnselectTrack() {
+    m_rangeDisplayDeadline.reset();
     IOTrackStore* sts = m_project->GetTrackSelected();
     
     if (!sts) return;
@@ -770,6 +879,115 @@ void OEngine::EngineMarker(bool val) {
 
 void OEngine::EngineCenterThin() {
     OnCenterThin();
+}
+
+void OEngine::EngineRangeStore() {
+    daw_range* range = m_project->GetTimeRange();
+    if (m_project->AddRange(range->m_loopstart, range->m_loopend)) {
+        PublishRangeDialogUpdate(false, false);
+    }
+}
+
+void OEngine::EngineRangePrev() {
+    const std::vector<time_range>& ranges = m_project->GetRanges();
+    if (ranges.empty()) {
+        return;
+    }
+
+    const std::optional<size_t> selectedIndex = m_project->GetSelectedRangeIndex();
+    const size_t previousIndex =
+        selectedIndex && *selectedIndex < ranges.size()
+            ? (*selectedIndex + ranges.size() - 1) % ranges.size()
+            : ranges.size() - 1;
+    time_range* selected = m_project->SelectRange(previousIndex);
+    if (!selected) {
+        return;
+    }
+
+    m_rangeSelectionDeadline.reset();
+    ApplyRangeSelection(selected, true, true);
+}
+
+void OEngine::EngineRangeNext() {
+    time_range* selected = m_project->GetNextRange();
+    if (!selected) {
+        return;
+    }
+
+    m_rangeSelectionDeadline.reset();
+    ApplyRangeSelection(selected, true, true);
+}
+
+void OEngine::EngineRangeF4() {
+    std::vector<time_range>& ranges = m_project->GetRanges();
+    const std::optional<size_t> selectedIndex = m_project->GetSelectedRangeIndex();
+    if (ranges.empty()) {
+        return;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    const bool selectionWindowExpired =
+        !m_rangeSelectionDeadline || now >= *m_rangeSelectionDeadline;
+    if (selectionWindowExpired || !selectedIndex || *selectedIndex >= ranges.size()) {
+        const size_t previewIndex =
+            selectedIndex && *selectedIndex < ranges.size() ? *selectedIndex : 0;
+        time_range* selected = m_project->SelectRange(previewIndex);
+        if (!selected) {
+            return;
+        }
+        m_rangeSelectionDeadline = now + std::chrono::seconds(2);
+        m_backend->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
+        m_rangeDisplayDeadline = *m_rangeSelectionDeadline;
+        PublishRangeDialogUpdate(true, true);
+        return;
+    }
+
+    time_range* selected = m_project->GetNextRange();
+    if (!selected) {
+        return;
+    }
+    m_rangeSelectionDeadline = now + std::chrono::seconds(2);
+    ApplyRangeSelection(selected, true, true);
+}
+
+void OEngine::ApplyRangeSelection(time_range* selected, bool showDialog, bool resetTimeout) {
+    daw_range* activeRange = m_project->GetTimeRange();
+    activeRange->m_loopstart = selected->m_start;
+    activeRange->m_loopend = selected->m_end;
+    activeRange->m_dirty = true;
+    m_daw->SetRange(selected->m_start, selected->m_end);
+    m_backend->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
+    m_rangeDisplayDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    PublishRangeDialogUpdate(showDialog, resetTimeout);
+}
+
+void OEngine::EngineRangeDelete() {
+    if (m_project->RemoveSelectedRange()) {
+        PublishRangeDialogUpdate(false, false);
+    }
+}
+
+void OEngine::PublishRangeDialogUpdate(bool showDialog, bool resetTimeout) {
+    range_dialog_update update;
+    update.ranges = m_project->GetRanges();
+    update.selected_index = m_project->GetSelectedRangeIndex();
+    update.show_dialog = showDialog;
+    update.reset_timeout = resetTimeout;
+    OnRangeDialogUpdate(update);
+}
+
+void OEngine::UpdateRangeDisplay() {
+    if (!m_rangeDisplayDeadline || std::chrono::steady_clock::now() < *m_rangeDisplayDeadline) {
+        return;
+    }
+
+    m_rangeDisplayDeadline.reset();
+    IOTrackStore* selectedTrack = m_project->GetTrackSelected();
+    if (selectedTrack) {
+        m_backend->ControllerShowLCDName(selectedTrack->GetName(), selectedTrack->GetColor_index());
+    } else {
+        m_backend->ControllerShowLCDName("", 0);
+    }
 }
 
 void OEngine::EngineZoomIn() {

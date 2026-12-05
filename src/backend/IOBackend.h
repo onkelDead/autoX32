@@ -53,6 +53,8 @@
 #define CTL_BUTTON_CYCLE        0x0f
 #define CTL_BUTTON_DROP         0x10
 #define CTL_BUTTON_CLICK        0x12
+
+#define CTL_LCD_COLOR_WHITE     0x0f
 #define CTL_BUTTON_START        0x14
 #define CTL_BUTTON_END          0x15
 #define CTL_BUTTON_STOP         0x16
@@ -62,7 +64,9 @@
 #define CTL_BUTTON_FADER_NEXT   0x1a
 #define CTL_BUTTON_SCRUB        0x1d
 #define CTL_CURSOR_UP           0x1e
+#define CTL_BUTTON_LEFT         0x1f
 #define CTL_BUTTON_CENTER       0x20
+#define CTL_BUTTON_RIGHT        0x21
 #define CTL_CURSOR_DOWN         0x22
 #define CTL_FADER_TOUCH         0x46
 #define CTL_WHEEL_LEFT_RIGHT    0x58

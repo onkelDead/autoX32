@@ -18,6 +18,7 @@
 #define SRC_OMAINWND_H_
 
 #include <queue>
+#include <memory>
 #include <giomm/settingsschemasource.h>
 #include <gtkmm/widget.h>
 
@@ -31,6 +32,7 @@
 
 #include "OConfig.h"
 #include "ODlgProlog.h"
+#include "ODlgRanges.h"
 #include "OTrackDlg.h"
 #include "OX32.h"
 #include "ODAW.h"
@@ -82,6 +84,7 @@ public:
     void on_btn_loop_start_clicked();
     void on_btn_loop_end_clicked();
     void on_btn_zoom_loop_clicked();
+    void on_btn_ranges_clicked();
 
     void on_timeline_zoom_changed();
     void on_timeline_pos_changed();
@@ -114,6 +117,7 @@ public:
     virtual void OnZoomOut();   
     virtual void OnZoomLeft();
     virtual void OnZoomRight();       
+    void OnRangeDialogUpdate(const range_dialog_update&) override;
     /// operations
     void ApplyWindowSettings();
     bool ConnectMixer(std::string);
@@ -197,6 +201,7 @@ private:
     Gtk::Image m_img_loop_end;
     Gtk::ToolButton *m_btn_zoom_loop;
     Gtk::Image m_img_zoom_loop;
+    Gtk::ToolButton *m_btn_ranges;
 
     Gtk::MenuBar *m_menu_box;
     Gtk::Toolbar *m_tool_box;
@@ -229,6 +234,7 @@ private:
 
     /// dialogs
     Gtk::AboutDialog m_Dialog;
+    std::unique_ptr<ODlgRanges> m_rangeDialog;
 
     Glib::Dispatcher m_ViewDispatcher;
     Glib::Dispatcher m_OverViewDispatcher;

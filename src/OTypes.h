@@ -17,6 +17,11 @@
 #ifndef OTYPES_H
 #define OTYPES_H
 
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -72,6 +77,11 @@ enum JACK_EVENT {
     CTL_FADER_PREV,
     CTL_FADER_NEXT,
     CTL_CLICK,
+    CTL_RANGE_STORE,
+    CTL_RANGE_PREV,
+    CTL_RANGE_NEXT,
+    CTL_RANGE_F4,
+    CTL_RANGE_DELETE,
 };
 
 enum DAW_PATH {
@@ -101,6 +111,8 @@ enum E_OPERATION {
     zoom_out,
     zoom_left,
     zoom_right,
+    update_range_dialog,
+    close_range_dialog,
 };
 
 enum E_TRANSPORT_STATE {
@@ -127,6 +139,19 @@ typedef struct daw_range {
     int m_loopend;
     bool m_dirty;
 } daw_range;
+
+typedef struct time_range_type {
+    int m_start;
+    int m_end;
+    std::string m_id;
+} time_range;
+
+struct range_dialog_update {
+    std::vector<time_range> ranges;
+    std::optional<size_t> selected_index;
+    bool show_dialog = false;
+    bool reset_timeout = false;
+};
 
 typedef struct track_entry {
     track_entry* prev;

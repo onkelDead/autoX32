@@ -48,7 +48,7 @@ public:
     
     virtual void Save(std::string location) = 0;
     virtual void Load(std::string location) = 0;
-    virtual void ReadAll() = 0;
+    virtual bool ReadAll() = 0;
     virtual void WriteAll() = 0;
     virtual size_t GetCacheSize() = 0;
     virtual void DumpCache() = 0;   

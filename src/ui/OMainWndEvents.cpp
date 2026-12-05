@@ -105,7 +105,10 @@ void OMainWnd::on_about_dialog_response(int response_id) {
 }
 
 bool OMainWnd::on_key_press_event(GdkEventKey *key_event) {
-
+    if (key_event->keyval == GDK_KEY_F2 && m_rangeDialog && m_rangeDialog->get_visible()) {
+        m_rangeDialog->StartRename();
+        return true;
+    }
     return Gtk::Window::on_key_press_event(key_event);
 }
 
@@ -225,6 +228,10 @@ void OMainWnd::on_btn_zoom_loop_clicked() {
     m_timeview->SetZoomLoop();
     UpdateDawTime(true);
     m_overview->queue_draw();
+}
+
+void OMainWnd::on_btn_ranges_clicked() {
+    RequestRangeDialogOpen();
 }
 
 void OMainWnd::on_button_play_clicked() {

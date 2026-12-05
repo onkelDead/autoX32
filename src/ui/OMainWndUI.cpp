@@ -148,6 +148,7 @@ void OMainWnd::create_view() {
     ui->get_widget < Gtk::ToolButton > ("loop-start", m_btn_loop_start);
     ui->get_widget < Gtk::ToolButton > ("loop-end", m_btn_loop_end);
     ui->get_widget < Gtk::ToolButton > ("zoom-loop", m_btn_zoom_loop);
+    ui->get_widget < Gtk::ToolButton > ("ranges-button", m_btn_ranges);
 
     ui->get_widget < Gtk::Label > ("lbl-status", m_lbl_status);
     ui->get_widget < Gtk::Label > ("lbl-ardour", m_lbl_ardour);
@@ -182,6 +183,9 @@ void OMainWnd::create_view() {
     m_btn_zoom_loop->signal_clicked().connect(sigc::mem_fun(*this, &OMainWnd::on_btn_zoom_loop_clicked));
     m_btn_zoom_loop->set_icon_widget(m_img_zoom_loop);
     m_btn_zoom_loop->show_all();
+
+    m_btn_ranges->signal_clicked().connect(sigc::mem_fun(*this, &OMainWnd::on_btn_ranges_clicked));
+    m_btn_ranges->show_all();
 
     m_button_back->signal_clicked().connect(sigc::mem_fun(*this, &OMainWnd::on_button_home_clicked));
     m_button_back->set_icon_widget(m_img_back);

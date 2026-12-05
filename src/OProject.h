@@ -22,6 +22,7 @@
 #include <libxml/parser.h>
 #include <libxml/xpath.h>
 #include <map>
+#include <optional>
 #include <vector>
 
 #include "IOTrackStore.h"
@@ -29,6 +30,7 @@
 #include "OTimer.h"
 
 #include "IOMixer.h"
+#include "OTypes.h"
 
 class OProject : public IOProject{
 public:
@@ -51,6 +53,15 @@ public:
     daw_range* GetTimeRange();
     int GetLoopStart();
     int GetLoopEnd();
+    bool AddRange(int start, int end);
+    std::vector<time_range>& GetRanges();
+    time_range* GetNextRange();
+    time_range* SelectRange(size_t index);
+    std::optional<size_t> GetSelectedRangeIndex() const;
+    bool SortRangesByStart();
+    bool SetRangeId(size_t index, const std::string& id);
+    bool RemoveRange(size_t index);
+    bool RemoveSelectedRange();
     daw_time* GetDawTime();
     void SetMaxFrames(int max_frames);
     void SetBitRate(int);
@@ -112,6 +123,9 @@ private:
     
     daw_range m_daw_range = { 0, -1, false};
     daw_time m_daw_time = {0, 1, 1., 0, -1};
+    std::vector<time_range> m_ranges;
+    std::optional<size_t> m_selectedRangeIndex;
+    bool m_ranges_dirty = false;
     
     std::vector<int> m_markers;
     
@@ -133,8 +147,10 @@ private:
     void SaveZoom(xmlTextWriterPtr writer);
     void SaveCache(std::string location);
     void SaveTracks(xmlTextWriterPtr writer, std::string location);
+    void SaveRanges(std::string location);
     
     void LoadCache(std::string location);
+    void LoadRanges(std::string location);
     
     int GetInteger(xmlNodePtr node, const char* name);
 };

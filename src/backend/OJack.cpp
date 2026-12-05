@@ -206,12 +206,13 @@ void on_register_port(jack_port_id_t port, int reg, void *arg) {
 
     const char* port_name = jack_port_name(jack_port_by_id(jack->m_jack_client, port));
 
+#ifdef SHOW_JACK_PORT_REGISTRATION
     if (reg)
         printf("Register ");
     else
         printf("Unregister ");
     printf(" Port '%s'\n", port_name);
-
+#endif
     if (reg) {
         if (strcmp("ardour:MTC out", port_name) == 0)
             jack->m_reconnect_mtc_out = true;
@@ -236,10 +237,13 @@ void OJack::Init() {
     m_controls[CTL_BUTTON_F1] = new OButton(CTL_TEACH_MODE, CTL_DOMAIN_BTN, CTL_BUTTON_F1);
     m_controls[CTL_BUTTON_F2] = new OButton(CTL_STEP_MODE, CTL_DOMAIN_BTN, CTL_BUTTON_F2);
     m_controls[CTL_BUTTON_F3] = new OButton(CTL_CENTER_THIN);
+    m_controls[CTL_BUTTON_F4] = new OTimedButton(CTL_RANGE_F4, CTL_RANGE_STORE, CTL_BUTTON_F4);
     m_controls[CTL_BUTTON_FADER_PREV] = new OButton(CTL_FADER_PREV);
     m_controls[CTL_BUTTON_FADER_NEXT] = new OButton(CTL_FADER_NEXT);
     m_controls[CTL_CURSOR_UP] = new OButton(CTL_PREV_TRACK);
     m_controls[CTL_CURSOR_DOWN] = new OButton(CTL_NEXT_TRACK);
+    m_controls[CTL_BUTTON_LEFT] = new OButton(CTL_RANGE_PREV);
+    m_controls[CTL_BUTTON_RIGHT] = new OButton(CTL_RANGE_NEXT);
     m_controls[CTL_BUTTON_TEACH] = new OTouchButton(CTL_TEACH_PRESS, CTL_TEACH_RELEASE, CTL_DOMAIN_BTN, CTL_BUTTON_TEACH);
     m_controls[CTL_BUTTON_MARKER] = new OTimedButton(CTL_MARKER_PRESS, CTL_MARKER_STORE, CTL_BUTTON_MARKER);
     m_controls[CTL_BUTTON_SCRUB] = new OTouchButton(CTL_SCRUB_ON, CTL_SCRUB_OFF, CTL_DOMAIN_BTN, CTL_BUTTON_SCRUB);
@@ -399,6 +403,36 @@ int OJack::ProcessControllerEvent(uint8_t* data, size_t size)
         cout << "process_ctl_event: c:" << hex << (int)data[0] << " b:" << hex << (int)data[1] << " v:" << hex << (int)data[2] << endl;
         cout.flags( f );  // restore flags state
 #endif
+        if (data[1] == CTL_BUTTON_DROP) {
+            if (data[2]) {
+                if (!m_drop_button_down) {
+                    m_drop_button_down = true;
+                    m_drop_range_chord = false;
+                }
+            } else if (m_drop_button_down) {
+                m_drop_button_down = false;
+                if (!m_drop_range_chord) {
+                    Notify(CTL_DROP_TRACK);
+                }
+                m_drop_range_chord = false;
+            }
+            return 1;
+        }
+
+        if (data[1] == CTL_BUTTON_F4) {
+            if (data[2]) {
+                if (!m_f4_button_down) {
+                    m_f4_button_down = true;
+                    m_f4_started_while_drop_down = m_drop_button_down;
+                }
+            } else if (m_f4_button_down) {
+                m_controls[data[1]]->Process(data, this);
+                m_f4_button_down = false;
+                m_f4_started_while_drop_down = false;
+                return 1;
+            }
+        }
+
         if (m_controls.contains(data[1]))
         {
             m_controls[data[1]]->Process(data, this);
@@ -475,6 +509,10 @@ void OJack::QuarterFrame(uint8_t q) {
 }
 
 void OJack::Notify(JACK_EVENT event) {
+    if (event == CTL_RANGE_F4 && m_drop_button_down && m_f4_started_while_drop_down) {
+        m_drop_range_chord = true;
+        event = CTL_RANGE_DELETE;
+    }
     m_parent->notify_jack(event);
 }
 

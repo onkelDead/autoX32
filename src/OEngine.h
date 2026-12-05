@@ -14,6 +14,11 @@
 #ifndef OENGINE_H
 #define OENGINE_H
 
+#include <chrono>
+#include <mutex>
+#include <optional>
+#include <queue>
+
 #include "IOEngine.h"
 #include "IOProject.h"
 #include "ODAW.h"
@@ -76,6 +81,13 @@ public:
     virtual void OnZoomOut() {};
     virtual void OnZoomLeft() {};
     virtual void OnZoomRight() {};
+    virtual void OnRangeDialogUpdate(const range_dialog_update&) {}
+
+    void RequestRangeSelection(int start, int end);
+    void RequestRangeRename(int start, int end, std::string id);
+    void RequestRangeDelete(int start, int end);
+    void RequestRangeSort();
+    void RequestRangeDialogOpen();
     
 protected:
     OConfig m_config;
@@ -113,6 +125,15 @@ protected:
     void EngineToggleTrackRecord();
     
     void EngineMarker(bool);
+    void EngineRangeStore();
+    void EngineRangePrev();
+    void EngineRangeNext();
+    void EngineRangeF4();
+    void EngineRangeDelete();
+    void ApplyRangeSelection(time_range* selected, bool showDialog, bool resetTimeout);
+    void PublishRangeDialogUpdate(bool showDialog, bool resetTimeout);
+    void UpdateRangeDisplay();
+    void ProcessRangeDialogRequests();
     
     void EngineFader();
     
@@ -159,7 +180,26 @@ protected:
     
     
 private:
+    struct RangeDialogRequest {
+        enum class Type {
+            open,
+            select,
+            rename,
+            remove,
+            sort
+        };
+
+        Type type;
+        int start;
+        int end;
+        std::string id;
+    };
+
     OTimer m_jackTimer;
+    std::optional<std::chrono::steady_clock::time_point> m_rangeDisplayDeadline;
+    std::optional<std::chrono::steady_clock::time_point> m_rangeSelectionDeadline;
+    std::mutex m_rangeDialogRequestsMutex;
+    std::queue<RangeDialogRequest> m_rangeDialogRequests;
     
 };
 

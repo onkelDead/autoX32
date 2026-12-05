@@ -14,7 +14,12 @@
 #ifndef OSCCACHE_H
 #define OSCCACHE_H
 
+#include <chrono>
+#include <condition_variable>
 #include <map>
+#include <mutex>
+#include <set>
+#include <lo/lo.h>
 #include "IOMixer.h"
 #include "IOCacheCallbackHandler.h"
 #include "IOscMessage.h"
@@ -52,13 +57,14 @@ public:
     void ReleaseCacheMessage(std::string);
     
     bool NewMessage(IOscMessage* msg);
-    bool ProcessMessage(IOscMessage*);
+    bool ProcessMessage(const char*, lo_message);
 
     bool GetCachedValue(std::string path, float*);
     bool GetCachedValue(std::string path, int*);
     bool GetCachedValue(std::string path, std::string*);
     
     size_t GetCacheSize() const {
+        std::lock_guard<std::mutex> lock(m_mutex);
         return m_cache.size();
     }
 
@@ -68,7 +74,8 @@ public:
     
     IOscMessage* GetCachedMsg(std::string);
     
-    void ReadAllFromMixer(IOMixer*);
+    bool ReadAllFromMixer(IOMixer*, std::chrono::milliseconds timeout = std::chrono::seconds(30), size_t batch_size = 32);
+    void CancelReadAll();
     void WriteAllToMixer(IOMixer*);
     void Dump();    
     
@@ -81,6 +88,12 @@ private:
     std::map<std::string, IOscMessage*> m_cache;
     IOCacheCallbackHandler* m_callback_handler;
     mutable std::mutex m_mutex;
+    std::condition_variable m_read_all_cv;
+    std::set<std::string> m_pending_reads;
+    bool m_read_all_active = false;
+    bool m_read_all_cancelled = false;
+
+    void NotifyReadPath(const std::string& path);
 
 };
 

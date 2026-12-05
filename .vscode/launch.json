@@ -74,6 +74,30 @@
             ]
         },
         {
+            "name": "debug autoX32 Stoner",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/home/onkel/Projects/autoX32/build/autoX32",
+            "args": ["/home/onkel/Musik/stoner"],
+            "stopAtEntry": false,
+            "cwd": "/home/onkel/Projects/autoX32",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        },        
+        {
             "name": "autoX32 debug",
             "type": "cppdbg",
             "request": "launch",
