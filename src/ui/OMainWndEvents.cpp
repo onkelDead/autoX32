@@ -105,6 +105,11 @@ void OMainWnd::on_about_dialog_response(int response_id) {
 }
 
 bool OMainWnd::on_key_press_event(GdkEventKey *key_event) {
+    if ((key_event->state & GDK_CONTROL_MASK) &&
+        (key_event->keyval == GDK_KEY_r || key_event->keyval == GDK_KEY_R)) {
+        RequestRangeDialogOpen();
+        return true;
+    }
     if (key_event->keyval == GDK_KEY_F2 && m_rangeDialog && m_rangeDialog->get_visible()) {
         m_rangeDialog->StartRename();
         return true;

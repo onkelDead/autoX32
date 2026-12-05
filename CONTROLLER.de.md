@@ -54,7 +54,7 @@ Englische Fassung: [CONTROLLER.md](CONTROLLER.md).
 - **Länger als eine Sekunde halten:** Speichert den aktuellen Loop-Bereich mit einer automatisch vergebenen ID. Ein doppelter Bereich wird ignoriert.
 - **Drop gedrückt halten und F4 kurz antippen:** Löscht den aktuell ausgewählten gespeicherten Bereich ohne Bestätigung.
 
-Der Bereichsdialog folgt der aktuellen Auswahl und wird normalerweise zwei Sekunden nach dem letzten F4-Tastendruck geschlossen. Mit den **Pfeiltasten nach oben/unten** kann ein anderer Bereich ausgewählt werden; bei dieser Navigation bleibt der Dialog geöffnet. Ist der Dialog sichtbar, mit **F2** auf der Tastatur die ID des ausgewählten Bereichs direkt bearbeiten; **Enter** übernimmt die Änderung, **Escape** verwirft sie. Beim Umbenennen bleibt der Dialog ebenfalls geöffnet.
+Der Bereichsdialog lässt sich über das Uhrsymbol in der Symbolleiste oder mit **Strg+R** öffnen. Er folgt der aktuellen Auswahl und wird normalerweise zwei Sekunden nach dem letzten F4-Tastendruck geschlossen. Mit den **Pfeiltasten nach oben/unten** kann ein anderer Bereich ausgewählt werden; bei dieser Navigation bleibt der Dialog geöffnet. Ist der Dialog sichtbar, mit **F2** auf der Tastatur die ID des ausgewählten Bereichs direkt bearbeiten; **Enter** übernimmt die Änderung, **Escape** verwirft sie. Beim Umbenennen bleibt der Dialog ebenfalls geöffnet.
 
 Mit **Sort by start** werden die gespeicherten Bereiche im Dialog nach aufsteigender Startzeit sortiert; die aktuelle Auswahl bleibt erhalten.
 

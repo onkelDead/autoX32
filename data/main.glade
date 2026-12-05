@@ -863,7 +863,7 @@ Key: z</property>
         <property name="visible">True</property>
         <property name="can-focus">False</property>
         <property name="icon-name">appointment-new</property>
-        <property name="tooltip-text" translatable="yes">Open stored ranges</property>
+        <property name="tooltip-text" translatable="yes">Open stored ranges\nShortcut: Ctrl+R</property>
       </object>
       <packing>
         <property name="expand">False</property>

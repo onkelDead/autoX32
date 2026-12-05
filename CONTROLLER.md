@@ -52,7 +52,7 @@ is no selected track.
 - **Hold for more than one second:** Stores the current loop range with an automatically assigned ID. A duplicate range is ignored.
 - **Hold Drop, then short-tap F4:** Deletes the currently selected stored range without confirmation.
 
-The range dialog follows the current selection and normally closes two seconds after the last F4 tap. Use the keyboard **Up/Down** arrows to select another range; navigating this way keeps the dialog open. While the dialog is visible, press **F2** on the keyboard to rename the selected range inline; **Enter** commits and **Escape** cancels. Renaming also keeps the dialog open.
+Open the range dialog with the toolbar's time icon or **Ctrl+R**. The dialog follows the current selection and normally closes two seconds after the last F4 tap. Use the keyboard **Up/Down** arrows to select another range; navigating this way keeps the dialog open. While the dialog is visible, press **F2** on the keyboard to rename the selected range inline; **Enter** commits and **Escape** cancels. Renaming also keeps the dialog open.
 
 Use **Sort by start** in the dialog to order stored ranges by ascending start time; the current selection is preserved.
 
