@@ -58,7 +58,7 @@ public:
     void Stop(bool);
     void Locate(int);
     
-    OMidiMtc* GetMidiMtc() { return &m_midi_mtc; }
+    OMidiMtc* GetMidiMtc() { return m_midi_mtc.get(); }
     
     int GetFrame();
     void SetFrame(int);
@@ -87,12 +87,28 @@ public:
     OConfig *m_config;
 
 
+
+    jack_port_t *GetMmcInPort() { return mmc_in_port; }
+
+    jack_port_t *GetMmcOutPort() { return mmc_out_port; }
+
+    jack_port_t *GetCtlInPort() { return ctl_in_port; }
+
+    jack_port_t *GetCtlOutPort() { return ctl_out_port; }
+
+    jack_port_t *GetMtcPort() { return mtc_port; }
+
 private:
     //OJack(OConfig* config);
 
-    OMidiMtc m_midi_mtc;
+    std::unique_ptr<OMidiMtc> m_midi_mtc = std::make_unique<OMidiMtc>();
     std::unique_ptr<OController> m_controller = std::make_unique<OController>();
 
+    jack_port_t *mmc_in_port;
+    jack_port_t *mmc_out_port;
+    jack_port_t *mtc_port;
+    jack_port_t *ctl_in_port;
+    jack_port_t *ctl_out_port;
     
 };
 

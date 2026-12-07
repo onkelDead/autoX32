@@ -45,16 +45,9 @@ constexpr char ONKEL_D_MTC_IN_PORT_NAME[] = "autoX32:Ardour MTC in";
 
 }
 
-jack_port_t *mmc_in_port;
-jack_port_t *mmc_out_port;
-jack_port_t *mtc_port;
-jack_port_t *ctl_in_port;
-jack_port_t *ctl_out_port;
-
 
 static bool doLocate = false;
 static bool locatePending = false;
-static bool mtcComplete = false;
 static jack_midi_data_t locate[] = {0xf0, 0x7f, 0x7f, 0x06, 0x44, 0x06, 0x01, 0, 0, 0, 0, 0, 0xf7};
 
 
@@ -73,14 +66,14 @@ static int process(jack_nframes_t nframes, void *arg) {
     void *ctl_in_port_buf;
     void *ctl_out_port_buf;
 
-    mmc_in_port_buf = jack_port_get_buffer(mmc_in_port, nframes);
+    mmc_in_port_buf = jack_port_get_buffer(jack->GetMmcInPort(), nframes);
     event_count = jack_midi_get_event_count(mmc_in_port_buf);
     for (i = 0; i < event_count; i++) {
         jack_midi_event_get(&in_event, mmc_in_port_buf, i);
         jack->ProcessMMCEvent(in_event.buffer, in_event.size);
     }
 
-    mtc_in_port_buf = jack_port_get_buffer(mtc_port, nframes);
+    mtc_in_port_buf = jack_port_get_buffer(jack->GetMtcPort(), nframes);
     event_count = jack_midi_get_event_count(mtc_in_port_buf);
     for (i = 0; i < event_count; i++) {
         jack_midi_event_get(&in_event, mtc_in_port_buf, i);
@@ -95,7 +88,7 @@ static int process(jack_nframes_t nframes, void *arg) {
 
         jack->mmc_out.front_pop(&c);
 
-        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
         jack_midi_clear_buffer(mmc_out_port_buf);
 
         unsigned char *buffer = jack_midi_event_reserve(mmc_out_port_buf, 0, sizeof (midi_playstop));
@@ -104,7 +97,7 @@ static int process(jack_nframes_t nframes, void *arg) {
     }
     else 
     {
-        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
         jack_midi_clear_buffer(mmc_out_port_buf);        
     }
 
@@ -112,12 +105,12 @@ static int process(jack_nframes_t nframes, void *arg) {
     if (locatePending) {
         locatePending = false;
 
-        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
         jack_midi_clear_buffer(mmc_out_port_buf);
     }
 
     if (doLocate) {
-        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
         jack_midi_clear_buffer(mmc_out_port_buf);
 
         unsigned char *buffer = jack_midi_event_reserve(mmc_out_port_buf, 0, sizeof (locate));
@@ -126,7 +119,7 @@ static int process(jack_nframes_t nframes, void *arg) {
         locatePending = true;
     }
 
-    ctl_out_port_buf = jack_port_get_buffer(ctl_out_port, nframes);
+    ctl_out_port_buf = jack_port_get_buffer(jack->GetCtlOutPort(), nframes);
     jack_midi_clear_buffer(ctl_out_port_buf);
     OQueue<ctl_command*>& controller_output = controller->GetOutputQueue();
     while (!controller_output.empty()) {
@@ -139,7 +132,7 @@ static int process(jack_nframes_t nframes, void *arg) {
         }
     }
 
-    ctl_in_port_buf = jack_port_get_buffer(ctl_in_port, nframes);
+    ctl_in_port_buf = jack_port_get_buffer(jack->GetCtlInPort(), nframes);
     event_count = jack_midi_get_event_count(ctl_in_port_buf);
     for (i = 0; i < event_count; i++) {
         jack_midi_event_get(&in_event, ctl_in_port_buf, i);
@@ -325,10 +318,9 @@ int OJack::ProcessMTCEvent(uint8_t* data) {
         QuarterFrame(data[1]);
         Notify(MTC_QUARTER_FRAME);
     } else if (data[0] == 0xf0) {
-        m_midi_mtc.FullFrame(data);
+        m_midi_mtc.get()->FullFrame(data);
         Notify(MTC_COMPLETE);
         if (locatePending) {
-            mtcComplete = true;
             locatePending = false;
         }
     }
@@ -385,16 +377,16 @@ void OJack::Locate(int frame) {
 }
 
 int OJack::GetFrame() {
-    return m_midi_mtc.GetFrame();
+    return m_midi_mtc.get()->GetFrame();
 }
 
 void OJack::SetFrame(int frame) {
-    m_midi_mtc.SetFrame(frame);
+    m_midi_mtc.get()->SetFrame(frame);
 }
 
 void OJack::QuarterFrame(uint8_t q) {
-    int s = m_midi_mtc.QuarterFrame(q);
-    m_controller->ControlerShowMtcComplete(s, m_midi_mtc.diggit);
+    int s = m_midi_mtc.get()->QuarterFrame(q);
+    m_controller->ControlerShowMtcComplete(s, m_midi_mtc.get()->diggit);
 }
 
 void OJack::Notify(JACK_EVENT event) {
@@ -402,5 +394,5 @@ void OJack::Notify(JACK_EVENT event) {
 }
 
 std::string OJack::GetTimeCode() {
-    return m_midi_mtc.GetTimeCode();
+    return m_midi_mtc.get()->GetTimeCode();
 }
