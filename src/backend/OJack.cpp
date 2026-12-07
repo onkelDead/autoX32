@@ -28,6 +28,7 @@
 #include "OJack.h"
 #include <queue>
 #include <iostream>
+#include <utility>
 
 namespace {
 
@@ -55,31 +56,13 @@ static int process(jack_nframes_t nframes, void *arg) {
 
     OJack* jack = (OJack*) arg;
     IOController* controller = jack->GetController();
-    jack_midi_event_t in_event;
-    jack_nframes_t event_count;
 
-    unsigned int i;
-    void *mmc_in_port_buf;
     void *mmc_out_port_buf;
-    void *mtc_in_port_buf;
 
-    void *ctl_in_port_buf;
     void *ctl_out_port_buf;
 
-    mmc_in_port_buf = jack_port_get_buffer(jack->GetMmcInPort(), nframes);
-    event_count = jack_midi_get_event_count(mmc_in_port_buf);
-    for (i = 0; i < event_count; i++) {
-        jack_midi_event_get(&in_event, mmc_in_port_buf, i);
-        jack->ProcessMMCEvent(in_event.buffer, in_event.size);
-    }
-
-    mtc_in_port_buf = jack_port_get_buffer(jack->GetMtcPort(), nframes);
-    event_count = jack_midi_get_event_count(mtc_in_port_buf);
-    for (i = 0; i < event_count; i++) {
-        jack_midi_event_get(&in_event, mtc_in_port_buf, i);
-        jack->ProcessMTCEvent(in_event.buffer);
-    }
-
+    jack->ProcessMmcInput(nframes);
+    jack->ProcessMtcInput(nframes);
 
     if (!jack->mmc_out.empty()) {
         uint8_t c;
@@ -132,12 +115,7 @@ static int process(jack_nframes_t nframes, void *arg) {
         }
     }
 
-    ctl_in_port_buf = jack_port_get_buffer(jack->GetCtlInPort(), nframes);
-    event_count = jack_midi_get_event_count(ctl_in_port_buf);
-    for (i = 0; i < event_count; i++) {
-        jack_midi_event_get(&in_event, ctl_in_port_buf, i);
-        controller->ProcessControllerEvent(in_event.buffer, in_event.size);
-    }
+    jack->ProcessCtlInput(nframes);
     return 0;
 }
 
@@ -238,10 +216,26 @@ int OJack::Connect(IOJackHandler* wnd) {
 
     jack_on_shutdown(m_jack_client, jack_shutdown, 0);
 
-    mmc_in_port = jack_port_register(m_jack_client, ONKEL_D_MMC_IN_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
+    m_mmc_input = std::make_unique<OJackInput>(
+        m_jack_client,
+        ONKEL_D_MMC_IN_PORT,
+        [this](const uint8_t* data, size_t size) {
+            return ProcessMMCEvent(data, size);
+        });
+    m_mtc_input = std::make_unique<OJackInput>(
+        m_jack_client,
+        ONKEL_D_MTC_IN_PORT,
+        [this](const uint8_t* data, size_t size) {
+            return ProcessMTCEvent(data, size);
+        });
+    m_ctl_input = std::make_unique<OJackInput>(
+        m_jack_client,
+        ONKEL_C_IN_PORT,
+        [this](uint8_t* data, size_t size) {
+            return m_controller->ProcessControllerEvent(data, size);
+        });
+        
     mmc_out_port = jack_port_register(m_jack_client, ONKEL_D_MMC_OUT_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsOutput, 0);
-    mtc_port = jack_port_register(m_jack_client, ONKEL_D_MTC_IN_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
-    ctl_in_port = RegisterPort(ONKEL_C_IN_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsInput, 0);
     ctl_out_port = jack_port_register(m_jack_client, ONKEL_C_OUT_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsOutput, 0);
 
     if (jack_activate(m_jack_client)) {
@@ -282,20 +276,15 @@ int OJack::Connect(IOJackHandler* wnd) {
     return 0;
 }
 
-jack_port_t* OJack::RegisterPort(const char *port_name,
-                                 const char *port_type,
-                                 unsigned long flags,
-                                 unsigned long buffer_size)
-                                  {
-                                    return jack_port_register(m_jack_client, port_name, port_type, flags, buffer_size);
-                                  }
-
 void OJack::Disconnect() {
     jack_deactivate(m_jack_client);
     jack_client_close(m_jack_client);
+    m_mmc_input.reset();
+    m_mtc_input.reset();
+    m_ctl_input.reset();
 }
 
-int OJack::ProcessMMCEvent(uint8_t* data, size_t len) {
+int OJack::ProcessMMCEvent(const uint8_t* data, size_t len) {
 
     if (len > 4) {
         switch (data[4]) {
@@ -312,12 +301,12 @@ int OJack::ProcessMMCEvent(uint8_t* data, size_t len) {
     return 0;
 }
 
-int OJack::ProcessMTCEvent(uint8_t* data) {
+int OJack::ProcessMTCEvent(const uint8_t* data, size_t len) {
 
-    if (data[0] == 0xf1) {
+    if (len >= 2 && data[0] == 0xf1) {
         QuarterFrame(data[1]);
         Notify(MTC_QUARTER_FRAME);
-    } else if (data[0] == 0xf0) {
+    } else if (len >= 9 && data[0] == 0xf0) {
         m_midi_mtc.get()->FullFrame(data);
         Notify(MTC_COMPLETE);
         if (locatePending) {

@@ -21,7 +21,7 @@
 class OMidiMtc {
 public:
 
-    void FullFrame(uint8_t* frame_data);
+    void FullFrame(const uint8_t* frame_data);
     int QuarterFrame(uint8_t data);
     void SetFrame(int);
     int GetFrame();

@@ -35,6 +35,7 @@ add_executable(autoX32
         backend/OX32.cpp
         backend/OController.cpp
         backend/OJack.cpp
+        backend/OJackInput.cpp
         backend/OscMessage.cpp
         backend/OscCache.cpp
         backend/OscValue.cpp

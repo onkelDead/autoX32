@@ -26,6 +26,7 @@
 #include "OConfig.h"
 #include "OController.h"
 #include "OQueue.h"
+#include "OJackInput.h"
 
 #include <memory>
 
@@ -43,14 +44,24 @@ public:
     void Disconnect();
     void ReconnectPorts();
     IOController* GetController() override { return m_controller.get(); }
+    void ProcessMmcInput(jack_nframes_t frame_count) {
+        if (m_mmc_input) {
+            m_mmc_input->Process(frame_count);
+        }
+    }
+    void ProcessMtcInput(jack_nframes_t frame_count) {
+        if (m_mtc_input) {
+            m_mtc_input->Process(frame_count);
+        }
+    }
+    void ProcessCtlInput(jack_nframes_t frame_count) {
+        if (m_ctl_input) {
+            m_ctl_input->Process(frame_count);
+        }
+    }
 
-    jack_port_t* RegisterPort(const char *port_name,
-                                    const char *port_type,
-                                    unsigned long flags,
-                                    unsigned long buffer_size);
-
-    int ProcessMMCEvent(uint8_t* data, size_t len);
-    int ProcessMTCEvent(uint8_t* data);
+    int ProcessMMCEvent(const uint8_t* data, size_t len);
+    int ProcessMTCEvent(const uint8_t* data, size_t len);
     
     void OnPortConnect(jack_port_id_t a, jack_port_id_t b, int connect);
 
@@ -88,26 +99,20 @@ public:
 
 
 
-    jack_port_t *GetMmcInPort() { return mmc_in_port; }
-
     jack_port_t *GetMmcOutPort() { return mmc_out_port; }
 
-    jack_port_t *GetCtlInPort() { return ctl_in_port; }
-
     jack_port_t *GetCtlOutPort() { return ctl_out_port; }
-
-    jack_port_t *GetMtcPort() { return mtc_port; }
 
 private:
     //OJack(OConfig* config);
 
     std::unique_ptr<OMidiMtc> m_midi_mtc = std::make_unique<OMidiMtc>();
     std::unique_ptr<OController> m_controller = std::make_unique<OController>();
+    std::unique_ptr<OJackInput> m_mmc_input;
+    std::unique_ptr<OJackInput> m_mtc_input;
+    std::unique_ptr<OJackInput> m_ctl_input;
 
-    jack_port_t *mmc_in_port;
     jack_port_t *mmc_out_port;
-    jack_port_t *mtc_port;
-    jack_port_t *ctl_in_port;
     jack_port_t *ctl_out_port;
     
 };

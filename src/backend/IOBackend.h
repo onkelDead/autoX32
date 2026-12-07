@@ -35,8 +35,8 @@ public:
     virtual int GetFrame() = 0;
 
 
-    virtual int ProcessMMCEvent(uint8_t* data, size_t len) = 0;
-    virtual int ProcessMTCEvent(uint8_t* data) = 0;
+    virtual int ProcessMMCEvent(const uint8_t* data, size_t len) = 0;
+    virtual int ProcessMTCEvent(const uint8_t* data, size_t len) = 0;
 
     virtual void Notify(JACK_EVENT event) = 0;
     

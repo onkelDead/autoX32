@@ -16,7 +16,7 @@
 
 // JackMtc
 
-void OMidiMtc::FullFrame(uint8_t *frame_data) {
+void OMidiMtc::FullFrame(const uint8_t *frame_data) {
     diggit[3] = frame_data[5] & 0x1f;
     diggit[2] = frame_data[6];
     diggit[1] = frame_data[7];
