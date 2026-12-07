@@ -385,7 +385,9 @@ void OEngine::OnJackEvent() {
                 }
                 break;
             case CTL_STOP:
-                EngineStop(true);
+                if (m_playing) {
+                    EngineStop(true);
+                }
                 break;
             case MMC_STOP:
                 EngineStop(false);
@@ -966,6 +968,9 @@ void OEngine::ApplyRangeSelection(time_range* selected, bool showDialog, bool re
     activeRange->m_loopend = selected->m_end;
     activeRange->m_dirty = true;
     m_daw->SetRange(selected->m_start, selected->m_end);
+    if (!m_playing) {
+        m_backend->Locate(selected->m_start);
+    }
     m_controller->ControllerShowLCDName(selected->m_id, CTL_LCD_COLOR_WHITE);
     m_rangeDisplayDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
     PublishRangeDialogUpdate(showDialog, resetTimeout);

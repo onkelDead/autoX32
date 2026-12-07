@@ -42,7 +42,7 @@ ctl_command s_mtc_quarter = {
 };
 
 ctl_command s_marker = {
-    3, {0xb0, CTL_BUTTON_MARKER, 0x00}
+    3, {0x90, CTL_BUTTON_MARKER, 0x00}
 };
 
 }
@@ -74,7 +74,7 @@ void OController::Init() {
     m_controls[CTL_BUTTON_START] = std::make_unique<OButton>(CTL_HOME);
     m_controls[CTL_BUTTON_END] = std::make_unique<OButton>(CTL_END);
     m_controls[CTL_BUTTON_CYCLE] = std::make_unique<OButton>(CTL_LOOP, CTL_DOMAIN_BTN, CTL_BUTTON_CYCLE);
-    m_controls[CTL_BUTTON_MASTER] = std::make_unique<OButton>(CTL_TOGGLE_MASTER);
+    m_controls[CTL_BUTTON_MASTER] = std::make_unique<OButton>(CTL_TOGGLE_MASTER, CTL_DOMAIN_BTN, CTL_BUTTON_MASTER);
     m_controls[CTL_BUTTON_SELECT] = std::make_unique<OButton>(CTL_UNSELECT, CTL_DOMAIN_BTN, CTL_BUTTON_SELECT);
     m_controls[CTL_BUTTON_MUTE] = std::make_unique<OButton>(CTL_TOGGLE_MUTE, CTL_DOMAIN_BTN, CTL_BUTTON_MUTE);
     m_controls[CTL_BUTTON_REC] = std::make_unique<OButton>(CTL_TOGGLE_REC, CTL_DOMAIN_BTN, CTL_BUTTON_REC);

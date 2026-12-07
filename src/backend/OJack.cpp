@@ -53,6 +53,8 @@ jack_port_t *ctl_out_port;
 
 
 static bool doLocate = false;
+static bool locatePending = false;
+static bool mtcComplete = false;
 static jack_midi_data_t locate[] = {0xf0, 0x7f, 0x7f, 0x06, 0x44, 0x06, 0x01, 0, 0, 0, 0, 0, 0xf7};
 
 
@@ -100,6 +102,19 @@ static int process(jack_nframes_t nframes, void *arg) {
         memcpy(buffer, midi_playstop, sizeof (midi_playstop));
         buffer[4] = c;
     }
+    else 
+    {
+        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        jack_midi_clear_buffer(mmc_out_port_buf);        
+    }
+
+
+    if (locatePending) {
+        locatePending = false;
+
+        mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
+        jack_midi_clear_buffer(mmc_out_port_buf);
+    }
 
     if (doLocate) {
         mmc_out_port_buf = jack_port_get_buffer(mmc_out_port, nframes);
@@ -108,6 +123,7 @@ static int process(jack_nframes_t nframes, void *arg) {
         unsigned char *buffer = jack_midi_event_reserve(mmc_out_port_buf, 0, sizeof (locate));
         memcpy(buffer, locate, sizeof (locate));
         doLocate = false;
+        locatePending = true;
     }
 
     ctl_out_port_buf = jack_port_get_buffer(ctl_out_port, nframes);
@@ -311,6 +327,10 @@ int OJack::ProcessMTCEvent(uint8_t* data) {
     } else if (data[0] == 0xf0) {
         GetMidiMtc()->FullFrame(data);
         Notify(MTC_COMPLETE);
+        if (locatePending) {
+            mtcComplete = true;
+            locatePending = false;
+        }
     }
     return 1;
 }

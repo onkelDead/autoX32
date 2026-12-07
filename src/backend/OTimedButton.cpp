@@ -1,6 +1,6 @@
 #include "OTimedButton.h"
 
-OTimedButton::OTimedButton(JACK_EVENT short_event, JACK_EVENT long_event, uint8_t bt) : OButton(short_event, long_event, 0xb0, bt) 
+OTimedButton::OTimedButton(JACK_EVENT short_event, JACK_EVENT long_event, uint8_t bt) : OButton(short_event, long_event, 0x90, bt)
 {
 
 }

@@ -43,7 +43,7 @@
 #define CTL_GAIN                0x50
 #define CTL_FADER_TOUCHED       0x6e
 
-#define CTL_DOMAIN_BTN          0xb0
+#define CTL_DOMAIN_BTN          0x90
 
 class OController : public IOController {
 public:
