@@ -404,19 +404,3 @@ void OJack::Notify(JACK_EVENT event) {
 std::string OJack::GetTimeCode() {
     return m_midi_mtc.GetTimeCode();
 }
-
-void OJack::LoopStart() {
-    m_loop_state = true;
-}
-
-void OJack::LoopEnd() {
-    m_loop_state = false;
-}
-
-bool OJack::GetLoopState() {
-    return m_loop_state;
-}
-
-void OJack::SetLoopState(bool state) {
-    m_loop_state = state;
-}

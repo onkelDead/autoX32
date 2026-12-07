@@ -66,11 +66,6 @@ public:
     
     std::string GetTimeCode();
     
-    void LoopStart();
-    void LoopEnd();
-    bool GetLoopState();
-    void SetLoopState(bool);
-    
     jack_client_t *m_jack_client = nullptr;
     OQueue<uint8_t> mmc_out;
 
@@ -95,7 +90,6 @@ public:
 private:
     //OJack(OConfig* config);
 
-    bool m_loop_state = false;
     OMidiMtc m_midi_mtc;
     std::unique_ptr<OController> m_controller = std::make_unique<OController>();
 

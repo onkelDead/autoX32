@@ -49,11 +49,6 @@ public:
 
     virtual void QuarterFrame(uint8_t) = 0;
     
-    virtual void LoopStart() = 0;
-    virtual void LoopEnd() = 0;
-    virtual bool GetLoopState() = 0;
-    virtual void SetLoopState(bool) = 0;
-    
 protected: 
 
 };
