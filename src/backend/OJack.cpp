@@ -325,7 +325,7 @@ int OJack::ProcessMTCEvent(uint8_t* data) {
         QuarterFrame(data[1]);
         Notify(MTC_QUARTER_FRAME);
     } else if (data[0] == 0xf0) {
-        GetMidiMtc()->FullFrame(data);
+        m_midi_mtc.FullFrame(data);
         Notify(MTC_COMPLETE);
         if (locatePending) {
             mtcComplete = true;
