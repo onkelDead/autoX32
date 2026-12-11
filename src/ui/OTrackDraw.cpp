@@ -35,16 +35,8 @@ OTrackDraw::~OTrackDraw() {
 bool OTrackDraw::on_draw(const Cairo::RefPtr<Cairo::Context> &cr) {
     const Gtk::Allocation allocation = get_allocation();
     auto refStyleContext = get_style_context();
-    char t;
-    std::string path;
-    
     int height = allocation.get_height();
     m_width = allocation.get_width();
-    int last_val;
-
-    track_entry *it = m_trackstore->GetHeadEntry();
-    t = m_trackstore->GetMessage()->GetVal(0)->GetType();
-    path = m_trackstore->GetName();
 
     if (m_in_drag) {
         cr->set_source_rgb(.3, .3, .3);
@@ -53,7 +45,7 @@ bool OTrackDraw::on_draw(const Cairo::RefPtr<Cairo::Context> &cr) {
         cr->fill();
     }
 
-    if (m_selected) {
+    if (m_selected && m_trackstore) {
         cr->set_source_rgb(.4, 0., 0.);
         GetColorByIndex(cr, m_trackstore->GetColor_index());
         cr->move_to(0, 0);
@@ -63,41 +55,56 @@ bool OTrackDraw::on_draw(const Cairo::RefPtr<Cairo::Context> &cr) {
         cr->line_to(m_width, height);
         cr->stroke();
     }
-    
-    cr->set_line_width(1);
-    
-    GetColorByIndex(cr, m_trackstore->GetColor_index());
-    
-    while (it->next && it->next->time < m_daw_time->m_viewstart) {
-        it = it->next;
-    }
 
-    if (it) {
-        last_val = -3 + height - (height - 6) * GetHeight(it->val, t);
-        cr->move_to(0, last_val);
-        it = it->next;
-        while (it) {
-            gint pos = (it->time - m_daw_time->m_viewstart) * m_daw_time->scale;
-            cr->line_to(pos, last_val);
-            cr->stroke();
-            cr->move_to(pos, last_val);
-            last_val = -3 + height - (height - 6) * GetHeight(it->val, t);
-            cr->line_to(pos, last_val);
-            cr->stroke();
-            cr->move_to(pos, last_val);
-            it = it->next;
-            if (it && it->time > m_daw_time->m_viewend)
-                break;
+    if (m_trackstore) {
+        const char value_type = m_trackstore->GetMessage()->GetVal(0)->GetType();
+        const std::string path = m_trackstore->GetName();
+
+        cr->set_line_width(1);
+        GetColorByIndex(cr, m_trackstore->GetColor_index());
+
+        if (m_width > 0 && m_daw_time->scale > 0 &&
+                m_daw_time->m_viewend > m_daw_time->m_viewstart) {
+            track_entry *entry = m_trackstore->GetHeadEntry();
+            if (entry) {
+                while (entry->next && entry->next->time <= m_daw_time->m_viewstart) {
+                    entry = entry->next;
+                }
+
+                int last_val = -3 + height - (height - 6) * GetHeight(entry->val, value_type);
+                cr->move_to(0, last_val);
+                track_entry *next = entry->next;
+
+                for (int x = 0; x < m_width && next &&
+                        next->time <= m_daw_time->m_viewend; ++x) {
+                    int pixel_val = last_val;
+                    while (next && next->time <= m_daw_time->m_viewend) {
+                        const int entry_x = (next->time - m_daw_time->m_viewstart) * m_daw_time->scale;
+                        if (entry_x > x) {
+                            break;
+                        }
+
+                        pixel_val = -3 + height - (height - 6) * GetHeight(next->val, value_type);
+                        next = next->next;
+                    }
+
+                    // Keep only the final value when multiple entries share a pixel.
+                    if (pixel_val != last_val) {
+                        cr->line_to(x, last_val);
+                        cr->line_to(x, pixel_val);
+                        last_val = pixel_val;
+                    }
+                }
+
+                cr->line_to(m_width, last_val);
+                cr->stroke();
+            }
         }
-        cr->line_to(m_width, last_val);
-        cr->stroke();
+
+        if (m_parent->GetConfig()->get_boolean(SETTINGS_SHOW_PATH_ON_TRACK))
+            draw_text(cr, 2, 2, path);
     }
 
-    
-    if (m_parent->GetConfig()->get_boolean(SETTINGS_SHOW_PATH_ON_TRACK))
-        draw_text(cr, 2, 2, path);
-
-    
 //    cr->set_source_rgb(0.1, 0.1, 0.1);
 //    for (int si = m_daw_time->m_viewstart; si < m_daw_time->m_viewend; si++) {
 //        int pos = (si - m_daw_time->m_viewstart) * m_daw_time->scale;

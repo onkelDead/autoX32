@@ -65,6 +65,7 @@ public:
     virtual void OnDawReply() {};
     virtual void OnProjectLoad() {};
     virtual void OnProjectClose() {};
+    virtual void OnStepMode(int) {};
     virtual void OnTrackUpdate(IOTrackStore*) {}
     virtual void OnTrackNew(IOTrackStore*) {}
     virtual void OnLocate(bool) {}

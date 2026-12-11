@@ -16,6 +16,7 @@
 
 #include <iostream>
 #include <gtkmm.h>
+#include <memory>
 #include "OMainWnd.h"
 
 void OMainWnd::PublishUiEvent(E_OPERATION what, void *with) {
@@ -170,6 +171,13 @@ void OMainWnd::OnUIOperation() {
                 m_rangeDialog->CloseDialog();
                 delete op;
                 break;
+            case E_OPERATION::step_mode_changed:
+            {
+                std::unique_ptr<int> step_mode(static_cast<int*>(op->context));
+                m_playhead->SetStepMode(*step_mode);
+                delete op;
+                break;
+            }
             default:
                 std::cerr << "uncaught UI event " << op->event << std::endl;
                 break;

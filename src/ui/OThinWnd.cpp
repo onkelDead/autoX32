@@ -5,6 +5,7 @@
  */
 
 #include <gtkmm.h>
+#include <memory>
 #include "OThinWnd.h"
 #include "res/autoX32.h"
 #include "res/autoX32_css.h"
@@ -170,6 +171,13 @@ void OThinWnd::OnUIOperation() {
                 thin->SetTrackStore(nullptr);
                 thin->queue_draw();
                 break;
+            case E_OPERATION::step_mode_changed:
+            {
+                std::unique_ptr<int> step_mode(static_cast<int*>(op->context));
+                m_playhead->SetStepMode(*step_mode);
+                delete op;
+                break;
+            }
         }
     }
 }
@@ -211,8 +219,13 @@ void OThinWnd::OnProjectLoad() {
     m_controller->ControllerShowTeachMode(m_project->GetLockTeach());
     m_controller->ControllerShowTeach(m_project->GetTeachActive());
     m_controller->ControllerShowStepMode(m_project->GetStepMode());
+    m_playhead->SetStepMode(m_project->GetStepMode());
     m_controller->ControllerShowWheelMode(m_project->GetWheelMode());
     
+}
+
+void OThinWnd::OnStepMode(int step_mode) {
+    PublishUiEvent(E_OPERATION::step_mode_changed, new int(step_mode));
 }
 
 void OThinWnd::on_timedraw_pos_changed() {

@@ -112,6 +112,7 @@ enum E_OPERATION {
     zoom_right,
     update_range_dialog,
     close_range_dialog,
+    step_mode_changed,
 };
 
 enum E_TRANSPORT_STATE {

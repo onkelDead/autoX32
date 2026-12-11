@@ -198,6 +198,10 @@ void OMainWnd::OnProjectClose() {
     CloseProject();
 }
 
+void OMainWnd::OnStepMode(int step_mode) {
+    PublishUiEvent(E_OPERATION::step_mode_changed, new int(step_mode));
+}
+
 void OMainWnd::OnProjectLoad() {
     set_title("autoX32 - [" + m_session + "]");
     std::map<std::string, IOTrackStore*> tracks = m_project->GetTracks();
@@ -224,6 +228,7 @@ void OMainWnd::OnProjectLoad() {
     m_controller->ControllerShowTeachMode(m_project->GetLockTeach());
     m_controller->ControllerShowTeach(m_project->GetTeachActive());
     m_controller->ControllerShowStepMode(m_project->GetStepMode());
+    m_playhead->SetStepMode(m_project->GetStepMode());
     m_controller->ControllerShowWheelMode(m_project->GetWheelMode());
     m_sensitive = false;
     m_btn_teach->set_active(m_project->GetTeachActive());

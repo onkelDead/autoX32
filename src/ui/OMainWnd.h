@@ -100,6 +100,7 @@ public:
     virtual void OnDawReply();
     virtual void OnProjectLoad();
     virtual void OnProjectClose();
+    void OnStepMode(int step_mode) override;
     virtual void OnTrackUpdate(IOTrackStore*);
     virtual void OnTrackNew(IOTrackStore*);
     virtual void OnLocate(bool);

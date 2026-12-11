@@ -48,6 +48,7 @@ public:
     void UpdatePlayhead(bool doCalc);
 
     virtual void OnProjectLoad();
+    void OnStepMode(int step_mode) override;
     
     virtual void OnLocate(bool);
     virtual void OnUnselectTrack();

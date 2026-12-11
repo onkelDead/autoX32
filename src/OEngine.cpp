@@ -853,7 +853,9 @@ void OEngine::EngineWheelRight() {
 
 void OEngine::EngineStepMode() {
     m_project->ToggleStepMode();
-    m_controller->ControllerShowStepMode(m_project->GetStepMode());
+    const int step_mode = m_project->GetStepMode();
+    m_controller->ControllerShowStepMode(step_mode);
+    OnStepMode(step_mode);
 }
 
 void OEngine::EngineWheelMode() {

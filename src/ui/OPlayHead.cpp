@@ -89,7 +89,20 @@ bool OPlayHead::on_draw(const Cairo::RefPtr<Cairo::Context>& cr) {
 
         int height = allocation.get_height();
         cr->set_line_width(1.);
-        cr->set_source_rgb(1., 0, 0);
+        switch (m_step_mode) {
+            case 0:
+                cr->set_source_rgb(1., 0., 0.);
+                break;
+            case 1:
+                cr->set_source_rgb(1., 1., 0.);
+                break;
+            case 2:
+                cr->set_source_rgb(1., 1., 1.);
+                break;
+            default:
+                cr->set_source_rgb(1., 0., 0.);
+                break;
+        }
         cr->move_to(0, 0);
         cr->line_to(0, height);
         cr->stroke();

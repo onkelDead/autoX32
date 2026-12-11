@@ -27,6 +27,10 @@ public:
     virtual ~OPlayHead();
 
     void set_active(bool val) { m_active = val; }
+    void SetStepMode(int val) {
+        m_step_mode = val;
+        queue_draw();
+    }
     
     bool calc_new_pos(daw_time* dt, int frame);
     void set_x_pos(int pos);
@@ -50,6 +54,7 @@ private:
     
     int m_pos;
     int m_last_pos = 0;
+    int m_step_mode = 0;
     bool m_active = false;
     int m_border = 0;
 };
