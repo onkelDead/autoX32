@@ -56,62 +56,44 @@ static int process(jack_nframes_t nframes, void *arg) {
 
     OJack* jack = (OJack*) arg;
     IOController* controller = jack->GetController();
-
-    void *mmc_out_port_buf;
-
-    void *ctl_out_port_buf;
+    OJackOutput* mmc_output = jack->GetMmcOutput();
+    OJackOutput* ctl_output = jack->GetCtlOutput();
 
     jack->ProcessMmcInput(nframes);
     jack->ProcessMtcInput(nframes);
 
-    if (!jack->mmc_out.empty()) {
-        uint8_t c;
-        
-        jack_midi_data_t midi_playstop[] = {0xf0, 0x7f, 0x00, 0x06, 0x03, 0xf7};
+    const bool mmc_output_ready =
+        mmc_output && mmc_output->BeginProcess(nframes);
+    const bool ctl_output_ready =
+        ctl_output && ctl_output->BeginProcess(nframes);
 
+    if (mmc_output_ready && !jack->mmc_out.empty()) {
+        uint8_t c;
         jack->mmc_out.front_pop(&c);
 
-        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
-        jack_midi_clear_buffer(mmc_out_port_buf);
-
-        unsigned char *buffer = jack_midi_event_reserve(mmc_out_port_buf, 0, sizeof (midi_playstop));
-        memcpy(buffer, midi_playstop, sizeof (midi_playstop));
-        buffer[4] = c;
+        const jack_midi_data_t midi_playstop[] = {
+            0xf0, 0x7f, 0x00, 0x06, c, 0xf7
+        };
+        mmc_output->Write(midi_playstop, sizeof(midi_playstop));
     }
-    else 
-    {
-        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
-        jack_midi_clear_buffer(mmc_out_port_buf);        
-    }
-
 
     if (locatePending) {
         locatePending = false;
-
-        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
-        jack_midi_clear_buffer(mmc_out_port_buf);
     }
 
-    if (doLocate) {
-        mmc_out_port_buf = jack_port_get_buffer(jack->GetMmcOutPort(), nframes);
-        jack_midi_clear_buffer(mmc_out_port_buf);
-
-        unsigned char *buffer = jack_midi_event_reserve(mmc_out_port_buf, 0, sizeof (locate));
-        memcpy(buffer, locate, sizeof (locate));
+    if (doLocate && mmc_output_ready &&
+        mmc_output->Write(locate, sizeof(locate))) {
         doLocate = false;
         locatePending = true;
     }
 
-    ctl_out_port_buf = jack_port_get_buffer(jack->GetCtlOutPort(), nframes);
-    jack_midi_clear_buffer(ctl_out_port_buf);
     OQueue<ctl_command*>& controller_output = controller->GetOutputQueue();
-    while (!controller_output.empty()) {
+    while (ctl_output_ready && !controller_output.empty()) {
         ctl_command* c;
         controller_output.front_pop(&c);
 
-        unsigned char *buffer = jack_midi_event_reserve(ctl_out_port_buf, 0, c->len);
-        for (int i = 0; i < c->len; i++) {
-            buffer[i] = c->buf[i];
+        if (!ctl_output->Write(c->buf, c->len)) {
+            break;
         }
     }
 
@@ -235,8 +217,15 @@ int OJack::Connect(IOJackHandler* wnd) {
             return m_controller->ProcessControllerEvent(data, size);
         });
         
-    mmc_out_port = jack_port_register(m_jack_client, ONKEL_D_MMC_OUT_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsOutput, 0);
-    ctl_out_port = jack_port_register(m_jack_client, ONKEL_C_OUT_PORT, JACK_DEFAULT_MIDI_TYPE, JackPortIsOutput, 0);
+    m_mmc_output = std::make_unique<OJackOutput>(
+        m_jack_client, ONKEL_D_MMC_OUT_PORT);
+    m_ctl_output = std::make_unique<OJackOutput>(
+        m_jack_client, ONKEL_C_OUT_PORT);
+        
+    if (!m_mmc_output->IsValid() || !m_ctl_output->IsValid()) {
+        std::cerr << "ERROR: failed to register JACK MIDI output ports" << std::endl;
+        return 1;
+    }
 
     if (jack_activate(m_jack_client)) {
         std::cerr << "cannot activate client: errorcode " << errcode << std::endl;
@@ -282,6 +271,8 @@ void OJack::Disconnect() {
     m_mmc_input.reset();
     m_mtc_input.reset();
     m_ctl_input.reset();
+    m_mmc_output.reset();
+    m_ctl_output.reset();
 }
 
 int OJack::ProcessMMCEvent(const uint8_t* data, size_t len) {

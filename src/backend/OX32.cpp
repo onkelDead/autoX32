@@ -250,14 +250,14 @@ void OX32::FrameCallback(char* entry, size_t len) {
     lo_arg **argv;
     
     // filter messages here
-    printf("%s\n", entry);
+    //printf("%s\n", entry);
     if (entry[1] == '-') {
         msg = lo_message_deserialise(entry, len, &result);
         argv = lo_message_get_argv(msg);
         if (strcmp(entry, "/-stat/rtasource") == 0) {
             int32_t ss = (*argv)->i;
             if (ss >= 98 && ss <= 129) {
-                lo_message_pp(msg);
+                //lo_message_pp(msg);
                 m_MessageHandler->ProcessSelectMessage(ss - 98);
             }
         }

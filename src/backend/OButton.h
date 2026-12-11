@@ -40,5 +40,5 @@ protected:
     ctl_command m_raw_buf;
 
 private:
-    uint8_t *m_sink;
+    uint8_t *m_sink = nullptr;
 };

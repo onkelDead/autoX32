@@ -74,11 +74,11 @@
             ]
         },
         {
-            "name": "debug autoX32 Stoner",
+            "name": "debug autoX32 Apewards",
             "type": "cppdbg",
             "request": "launch",
             "program": "/home/onkel/Projects/autoX32/build/autoX32",
-            "args": ["/home/onkel/Musik/stoner"],
+            "args": ["/home/onkel/Musik/Apewards"],
             "stopAtEntry": false,
             "cwd": "/home/onkel/Projects/autoX32",
             "environment": [],

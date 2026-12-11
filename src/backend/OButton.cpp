@@ -2,7 +2,12 @@
 
 void OButton::Process(uint8_t *val, IOController *controller)
 {
-        if (val[2])
+        if (m_sink) {
+                *m_sink = val[2];
+                controller->Notify(m_short_event);
+        }
+
+        else if (val[2])
                 controller->Notify(m_short_event);
 }
 

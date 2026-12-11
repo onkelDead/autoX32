@@ -27,6 +27,7 @@
 #include "OController.h"
 #include "OQueue.h"
 #include "OJackInput.h"
+#include "OJackOutput.h"
 
 #include <memory>
 
@@ -99,9 +100,8 @@ public:
 
 
 
-    jack_port_t *GetMmcOutPort() { return mmc_out_port; }
-
-    jack_port_t *GetCtlOutPort() { return ctl_out_port; }
+    OJackOutput* GetMmcOutput() { return m_mmc_output.get(); }
+    OJackOutput* GetCtlOutput() { return m_ctl_output.get(); }
 
 private:
     //OJack(OConfig* config);
@@ -111,9 +111,8 @@ private:
     std::unique_ptr<OJackInput> m_mmc_input;
     std::unique_ptr<OJackInput> m_mtc_input;
     std::unique_ptr<OJackInput> m_ctl_input;
-
-    jack_port_t *mmc_out_port;
-    jack_port_t *ctl_out_port;
+    std::unique_ptr<OJackOutput> m_mmc_output;
+    std::unique_ptr<OJackOutput> m_ctl_output;
     
 };
 
