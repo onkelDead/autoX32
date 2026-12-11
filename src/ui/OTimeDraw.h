@@ -60,8 +60,6 @@ public:
 protected:
 
     virtual bool on_draw(const Cairo::RefPtr<Cairo::Context>& cr) override;
-    virtual void draw_text(const Cairo::RefPtr<Cairo::Context>& cr,
-            int rectangle_width, int rectangle_height, char* text);
     virtual bool on_button_press_event(GdkEventButton* event);
 
 private:

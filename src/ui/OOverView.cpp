@@ -15,6 +15,8 @@
  */
 
 
+#include <algorithm>
+
 #include <gdkmm-3.0/gdkmm/cursor.h>
 #include <gtk-3.0/gdk/gdkevents.h>
 #include "OOverView.h"
@@ -227,14 +229,30 @@ void OOverView::UpdateCursor() {
 }
 
 void OOverView::UpdateDawTime() {
-    m_daw_time->m_viewstart = ((float) m_left / (float) m_width) * m_daw_time->m_maxframes;
-    m_daw_time->m_viewend = ((float) m_right / (float) m_width) * m_daw_time->m_maxframes;
+    if (m_width <= 0 || m_daw_time->m_maxframes <= 0) {
+        return;
+    }
+
+    const double project_end = m_daw_time->m_maxframes;
+    const auto to_frame = [this, project_end](double x) {
+        return static_cast<int>(std::clamp(x / m_width * project_end, 0.0, project_end));
+    };
+    m_daw_time->m_viewstart = to_frame(m_left);
+    m_daw_time->m_viewend = std::max(m_daw_time->m_viewstart, to_frame(m_right));
+    if (m_daw_time->m_viewend == m_daw_time->m_viewstart) {
+        if (m_daw_time->m_viewend < m_daw_time->m_maxframes) {
+            ++m_daw_time->m_viewend;
+        } else {
+            --m_daw_time->m_viewstart;
+        }
+    }
     m_daw_time->scale = (gfloat) (m_width - 160) / (gfloat) (m_daw_time->m_viewend - m_daw_time->m_viewstart);
     m_parent->notify_overview();
 }
 
 bool OOverView::on_scroll_event(GdkEventScroll* scroll_event) {
-    if (scroll_event->state == 16) {
+    const bool control_pressed = (scroll_event->state & GDK_CONTROL_MASK) != 0;
+    if (!control_pressed) {
         if (scroll_event->direction == GDK_SCROLL_DOWN) {
             gdouble l = m_left;
             m_left -= (m_right - l);
@@ -256,11 +274,11 @@ bool OOverView::on_scroll_event(GdkEventScroll* scroll_event) {
             UpdateDawTime();
         }
     }
-    if (scroll_event->state == 20) {
+    if (control_pressed) {
         gdouble delta = (m_right - m_left) / 4;
         if (scroll_event->direction == GDK_SCROLL_DOWN) {
-            m_left -= delta;
-            m_right += delta;
+            m_left = std::clamp(m_left - delta, 0.0, m_width);
+            m_right = std::clamp(m_right + delta, m_left, m_width);
             UpdateDawTime();
         }
         if (scroll_event->direction == GDK_SCROLL_UP) {

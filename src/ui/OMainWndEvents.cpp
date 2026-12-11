@@ -283,6 +283,7 @@ void OMainWnd::on_timeline_pos_changed() {
 void OMainWnd::on_timeline_zoom_changed() {
     m_timeview->queue_draw();
     m_trackslayout.queue_draw();
+    m_overview->queue_draw();
 }
 
 void OMainWnd::OnOverViewEvent() {
